@@ -1813,7 +1813,11 @@
             <option value="custom">세부 직접 설정</option>
           </select>
         </div>
-        <div class="field" style="justify-content:flex-end;">
+        <div class="field" style="justify-content:flex-end; gap:6px;">
+          <label class="paused-check" for="editFullyPaid">
+            <input type="checkbox" id="editFullyPaid">
+            <span>완납 (납입 완료 · 막달 입금 숨김)</span>
+          </label>
           <label class="paused-check" for="editPaused">
             <input type="checkbox" id="editPaused">
             <span>보류 (이번 회전 건너뛰기)</span>
@@ -2102,7 +2106,7 @@
     var nextSub = document.getElementById("profitNextSub");
     if (nextItem) {
       var dStr = nextDiff === 0 ? "D-Day" : ("D-" + nextDiff);
-      nextVal.textContent = dStr + " · " + (nextItem.name || "적금");
+      nextVal.textContent = dStr + " · " + (formatAssetTitle(nextItem) || "적금");
       nextSub.textContent = (nextItem.delayMaturity || nextItem.firstMaturity) + " · 할 일 이동";
     } else {
       nextVal.textContent = "예정 없음";
@@ -2246,17 +2250,22 @@
     mode: "append",
     rows: [],
     hasHeader: false,
-    colMap: { name: -1, inst: -1, amount: -1, rate: -1, firstMat: -1, delayMat: -1, tax: -1, moveTo: -1 }
+    colMap: { name: -1, inst: -1, term: -1, monthly: -1, status: -1, amount: -1, rate: -1, firstMat: -1, delayMat: -1, tax: -1, expectedInterest: -1, maturityTotal: -1, moveTo: -1 }
   };
 
   var PASTE_FIELDS = [
     { key: "name", label: "상품명" },
     { key: "inst", label: "기관" },
-    { key: "amount", label: "금액" },
+    { key: "term", label: "기간(개월)" },
+    { key: "monthly", label: "월납입" },
+    { key: "status", label: "상태/다음납입" },
+    { key: "amount", label: "원금/금액" },
     { key: "rate", label: "금리" },
     { key: "firstMat", label: "최초만기" },
     { key: "delayMat", label: "지연만기" },
     { key: "tax", label: "과세" },
+    { key: "expectedInterest", label: "예상이자" },
+    { key: "maturityTotal", label: "합계(만기액)" },
     { key: "moveTo", label: "옮길 곳" }
   ];
 
@@ -2287,6 +2296,24 @@
 
   function escapeHtml(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function formatAssetTitle(a, maybeName) {
+    var bank = "";
+    var name = "";
+    if (a && typeof a === "object") {
+      bank = String(a.bank || a.inst || a.institution || "").trim();
+      name = String(a.name || a.product_name || "").trim();
+    } else {
+      bank = String(a || "").trim();
+      name = String(maybeName || "").trim();
+    }
+    if (!name) return bank;
+    if (!bank) return name;
+    var normName = name.replace(/\s+/g, "");
+    var normBank = bank.replace(/\s+/g, "");
+    if (normName === normBank || normName.indexOf(normBank) !== -1) return name;
+    return bank + " " + name;
   }
 
   function formatKoreanKRW(n, exact) {
@@ -2397,6 +2424,14 @@
 
   function calcAnnualInterest(item) {
     var amt = Math.max(0, Number(item.amount) || 0);
+    if (item.expectedInterest !== undefined && item.expectedInterest !== null && Number(item.expectedInterest) > 0) {
+      var ei = Math.round(Number(item.expectedInterest));
+      return { gross: ei, net: ei };
+    }
+    if (item.maturityTotal !== undefined && item.maturityTotal !== null && Number(item.maturityTotal) > amt && amt > 0) {
+      var diff = Math.round(Number(item.maturityTotal) - amt);
+      return { gross: diff, net: diff };
+    }
     var rate = Math.max(0, Number(item.rate) || 0) / 100;
     var gross = amt * rate;
     var tax = taxRateOf(normalizeTax(item.taxType));
@@ -2615,33 +2650,36 @@
 
     state.items.forEach(function (x) {
       if (x.paused || x.completed) return;
+      var title = formatAssetTitle(x) || "적금";
       var ret = calcAnnualInterest(x);
       var matAmt = (Number(x.amount) || 0) + ret.net;
-      var monthly = Math.max(0, Number(x.monthly) || 0);
       var fDate = parseDateISO(x.firstMaturity);
+      var isPaid = !!x.fullyPaid;
 
-      if (fDate && x.scheduleType === "custom") {
+      if (!isPaid && fDate && x.scheduleType === "custom") {
         var cTxt = formatCustomSplitSummary(x.customSplit);
         if (cTxt) {
-          pushStep(fmtDateISO(addMonths(fDate, -1)), "deposit", x.id + ":custom", x.name + " 세부 납입 (" + cTxt + ")", 0);
+          pushStep(fmtDateISO(addMonths(fDate, -1)), "deposit", x.id + ":custom", title + " 세부 납입 (" + cTxt + ")", 0);
         }
-      } else if (fDate && x.scheduleType !== "monthly" && Number(x.amount) > 0) {
+      } else if (!isPaid && fDate && x.scheduleType !== "monthly" && Number(x.amount) > 0) {
         var sp = calcOptimalSplit(x);
-        pushStep(fmtDateISO(addMonths(fDate, -1)), "deposit", x.id + ":last", x.name + " 막달 일괄 입금 (" + fmtMan(sp.last) + ")", sp.last);
+        if (sp.last > 0) {
+          pushStep(fmtDateISO(addMonths(fDate, -1)), "deposit", x.id + ":last", title + " 막달 일괄 입금 (" + fmtMan(sp.last) + ")", sp.last);
+        }
       }
 
       if (x.firstMaturity) {
         if (x.delayMaturity) {
-          pushStep(x.firstMaturity, "first", x.id + ":fchk", x.name + " 최초만기 확인 (지연만기 대기)", matAmt);
+          pushStep(x.firstMaturity, "first", x.id + ":fchk", title + " 최초만기 확인 (지연만기 대기)", matAmt);
         } else {
-          pushStep(x.firstMaturity, "first", x.id + ":fclose", x.name + " 해지", matAmt);
-        groups[x.firstMaturity].rollId = x.id;
+          pushStep(x.firstMaturity, "first", x.id + ":fclose", title + " 해지", matAmt);
+          groups[x.firstMaturity].rollId = x.id;
           if (x.moveTo) pushStep(x.firstMaturity, "first", x.id + ":fmove", x.moveTo + " 입금", matAmt);
         }
       }
 
       if (x.delayMaturity) {
-        pushStep(x.delayMaturity, "delay", x.id + ":dclose", x.name + " 지연만기 해지", matAmt);
+        pushStep(x.delayMaturity, "delay", x.id + ":dclose", title + " 지연만기 해지", matAmt);
         groups[x.delayMaturity].rollId = x.id;
         if (x.moveTo) pushStep(x.delayMaturity, "delay", x.id + ":dmove", x.moveTo + " 입금", matAmt);
       }
@@ -2653,36 +2691,69 @@
   function renderTodos() {
     var groups = buildTodoGroups();
     var dates = Object.keys(groups).sort();
-    var totalSteps = dates.reduce(function (s, d) { return s + groups[d].steps.length; }, 0);
-    document.getElementById("todoMeta").textContent = totalSteps + "건";
-    var container = document.getElementById("todoContainer");
+    var activeCards = [];
+    var doneItems = [];
+    var activeStepCount = 0;
 
-    if (dates.length === 0) {
-      container.innerHTML = '<div class="empty"><p class="empty-title">예정된 할 일이 없습니다</p><p class="empty-desc">장부에 만기일이 있는 적금을 등록하면 날짜별 실행 순서가 자동으로 생성됩니다.</p></div>';
-      return;
-    }
-
-    container.innerHTML = dates.map(function (dt) {
+    dates.forEach(function (dt) {
       var g = groups[dt];
+      var pending = [];
+      g.steps.forEach(function (st) {
+        if (state.checks[st.id] === true) {
+          doneItems.push({ date: dt, id: st.id, text: st.text, amt: st.amt });
+        } else {
+          pending.push(st);
+        }
+      });
+      if (pending.length === 0) return;
+      activeStepCount += pending.length;
       var cls = g.kind === "delay" ? "is-delay" : (g.kind === "first" ? "is-first" : "");
       var tag = g.kind === "delay" ? "지연만기" : (g.kind === "first" ? "최초만기" : "선납이연 납입");
-      var rows = g.steps.map(function (st, idx) {
-        var checked = state.checks[st.id] === true;
+      var rows = pending.map(function (st, idx) {
         return (
-          '<label class="check-row' + (checked ? " done" : "") + '">' +
-            '<input type="checkbox" class="todo-chk" data-chk-id="' + escapeHtml(st.id) + '"' + (checked ? " checked" : "") + '>' +
+          '<label class="check-row">' +
+            '<input type="checkbox" class="todo-chk" data-chk-id="' + escapeHtml(st.id) + '">' +
             '<span class="check-text"><span class="check-step">' + (idx + 1) + '.</span>' + escapeHtml(st.text) + '</span>' +
             '<span class="check-amt num">' + (st.amt > 0 ? fmtMan(st.amt) : "") + '</span>' +
           '</label>'
         );
       }).join("");
-      return (
+      activeCards.push(
         '<div class="date-group">' +
           '<div class="date-group-head ' + cls + '"><span class="num">' + escapeHtml(dt) + ' 할 일</span><span style="display:flex;align-items:center;gap:6px;">' + tag + (g.rollId ? (' <button type="button" class="btn btn-sm" data-roll-id="' + escapeHtml(g.rollId) + '">만기 처리</button>') : "") + '</span></div>' +
           rows +
         '</div>'
       );
-    }).join("");
+    });
+
+    document.getElementById("todoMeta").textContent = activeStepCount + "건";
+    var container = document.getElementById("todoContainer");
+
+    var htmlOut = "";
+    if (activeCards.length === 0) {
+      htmlOut = '<div class="empty"><p class="empty-title">예정된 할 일이 없습니다</p><p class="empty-desc">' + (doneItems.length > 0 ? '모든 할 일을 완료했습니다. 아래에서 다시 열 수 있습니다.' : '장부에 만기일이 있는 적금을 등록하면 날짜별 실행 순서가 자동으로 생성됩니다.') + '</p></div>';
+    } else {
+      htmlOut = activeCards.join("");
+    }
+
+    if (doneItems.length > 0) {
+      var doneRows = doneItems.map(function (st) {
+        return (
+          '<label class="check-row done">' +
+            '<input type="checkbox" class="todo-chk" data-chk-id="' + escapeHtml(st.id) + '" checked>' +
+            '<span class="check-text"><span class="check-step num">' + escapeHtml(st.date) + '</span>' + escapeHtml(st.text) + '</span>' +
+            '<span class="check-amt num">' + (st.amt > 0 ? fmtMan(st.amt) : "") + '</span>' +
+          '</label>'
+        );
+      }).join("");
+      htmlOut +=
+        '<details class="completed-wrap" style="margin-top:12px;">' +
+          '<summary>완료한 할 일 (' + doneItems.length + '건)</summary>' +
+          '<div class="completed-list">' + doneRows + '</div>' +
+        '</details>';
+    }
+
+    container.innerHTML = htmlOut;
   }
 
   /* ③ 선납이연 목표 달성 tracker (월 정기 + 비정기 신규 적금 유입 반영) */
@@ -3270,6 +3341,7 @@
     writeCustomSplit("edit", isNew ? null : item.customSplit);
     var ecp = document.getElementById("editCustomPanel");
     if (ecp) ecp.hidden = (initSched !== "custom");
+    document.getElementById("editFullyPaid").checked = isNew ? false : !!item.fullyPaid;
     document.getElementById("editPaused").checked = isNew ? false : !!item.paused;
     document.getElementById("editMemo").value = isNew ? "" : (item.memo || "");
 
@@ -3375,13 +3447,18 @@
   }
 
   function detectCols(row) {
-    var map = { name: -1, inst: -1, amount: -1, rate: -1, firstMat: -1, delayMat: -1, tax: -1, moveTo: -1 };
+    var map = { name: -1, inst: -1, term: -1, monthly: -1, status: -1, amount: -1, rate: -1, firstMat: -1, delayMat: -1, tax: -1, expectedInterest: -1, maturityTotal: -1, moveTo: -1 };
     var hits = 0;
     row.forEach(function (raw, idx) {
       var h = String(raw || "").replace(/\s+/g, "").toLowerCase();
       if (!h) return;
       if (map.delayMat === -1 && /지연만기|연장만기|지연/.test(h)) { map.delayMat = idx; hits++; return; }
       if (map.firstMat === -1 && /최초만기|만기일|만기/.test(h)) { map.firstMat = idx; hits++; return; }
+      if (map.term === -1 && /기간개월|개월|기간/.test(h)) { map.term = idx; hits++; return; }
+      if (map.monthly === -1 && /월납입|월불입|월한도|^월$/.test(h)) { map.monthly = idx; hits++; return; }
+      if (map.status === -1 && /다음납입|완납|납입상태|납입여부|^다음$|상태/.test(h)) { map.status = idx; hits++; return; }
+      if (map.expectedInterest === -1 && /예상이자|이자/.test(h) && !/이율|이자율/.test(h)) { map.expectedInterest = idx; hits++; return; }
+      if (map.maturityTotal === -1 && /만기예상|합계|총액|수령액/.test(h)) { map.maturityTotal = idx; hits++; return; }
       if (map.moveTo === -1 && /옮길|연결|이체처|이동/.test(h)) { map.moveTo = idx; hits++; return; }
       if (map.name === -1 && /상품명|상품|계좌|적금|예금|항목/.test(h)) { map.name = idx; hits++; return; }
       if (map.inst === -1 && /기관|은행|조합|금융/.test(h)) { map.inst = idx; hits++; return; }
@@ -3415,42 +3492,71 @@
     return y + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[3]).slice(-2);
   }
 
+  function parseColAmount(raw, headerRow, colIdx) {
+    var s = String(raw || "").trim();
+    if (!s || /확인필요/.test(s)) return 0;
+    var val = parseKrAmount(s);
+    if (val > 0 && headerRow && colIdx >= 0 && !/억|만/.test(s)) {
+      var h = String(headerRow[colIdx] || "").replace(/\s+/g, "");
+      if (/만원/.test(h)) val = Math.round(val * 10000);
+    }
+    return val;
+  }
+
   function buildPasteItems() {
     var start = pasteState.hasHeader ? 1 : 0;
+    var headerRow = pasteState.hasHeader ? pasteState.rows[0] : null;
     var out = [];
     for (var i = start; i < pasteState.rows.length; i++) {
       var r = pasteState.rows[i];
       var cm = pasteState.colMap;
       var nameRaw = cm.name >= 0 ? (r[cm.name] || "") : "";
       var instRaw = cm.inst >= 0 ? (r[cm.inst] || "") : "";
+      var termRaw = cm.term >= 0 ? (r[cm.term] || "") : "";
+      var monthlyRaw = cm.monthly >= 0 ? (r[cm.monthly] || "") : "";
+      var statusRaw = cm.status >= 0 ? (r[cm.status] || "") : "";
       var amtRaw = cm.amount >= 0 ? (r[cm.amount] || "") : "";
       var rateRaw = cm.rate >= 0 ? (r[cm.rate] || "") : "";
       var fRaw = cm.firstMat >= 0 ? (r[cm.firstMat] || "") : "";
       var dRaw = cm.delayMat >= 0 ? (r[cm.delayMat] || "") : "";
       var tRaw = cm.tax >= 0 ? (r[cm.tax] || "") : "";
+      var eiRaw = cm.expectedInterest >= 0 ? (r[cm.expectedInterest] || "") : "";
+      var mtRaw = cm.maturityTotal >= 0 ? (r[cm.maturityTotal] || "") : "";
       var mRaw = cm.moveTo >= 0 ? (r[cm.moveTo] || "") : "";
 
-      var display = [instRaw, nameRaw].filter(Boolean).join(" ").trim();
+      var display = formatAssetTitle(instRaw, nameRaw);
       if (!display && !amtRaw) continue;
       if (!display) display = "적금 " + (out.length + 1);
       var rateNum = Number(String(rateRaw).replace(/[^0-9.]/g, "")) || 0;
       if (rateNum > 0 && rateNum < 0.25 && String(rateRaw).indexOf("%") === -1) rateNum = Math.round(rateNum * 10000) / 100;
 
-      out.push({
+      var termNum = parseInt(String(termRaw).replace(/[^0-9]/g, ""), 10);
+      var termMonths = (isFinite(termNum) && termNum >= 1 && termNum <= 120) ? termNum : 12;
+      var amtVal = parseColAmount(amtRaw, headerRow, cm.amount);
+      var monthlyVal = parseColAmount(monthlyRaw, headerRow, cm.monthly);
+      var eiVal = parseColAmount(eiRaw, headerRow, cm.expectedInterest);
+      var mtVal = parseColAmount(mtRaw, headerRow, cm.maturityTotal);
+      var isFullyPaid = /완납|납입\s*완료/.test(String(statusRaw || ""));
+
+      var obj = {
         id: "imp-" + Date.now() + "-" + i,
         name: display,
-        amount: parseKrAmount(amtRaw),
+        amount: amtVal,
         rate: rateNum,
         firstMaturity: parseKrDate(fRaw),
         delayMaturity: parseKrDate(dRaw),
         taxType: normalizeTax(tRaw),
-        termMonths: 12,
-        monthly: 0,
+        termMonths: termMonths,
+        monthly: monthlyVal,
         scheduleType: "defer_lump",
+        fullyPaid: isFullyPaid,
         paused: false,
         moveTo: mRaw,
-        memo: ""
-      });
+        memo: statusRaw && !isFullyPaid ? ("다음납입: " + String(statusRaw).trim()) : ""
+      };
+      if (eiVal > 0) obj.expectedInterest = eiVal;
+      if (mtVal > 0) obj.maturityTotal = mtVal;
+      out.push(obj);
     }
     return out;
   }
@@ -3913,6 +4019,7 @@
         monthly: Math.max(0, Number(document.getElementById("editMonthly").value) || 0),
         scheduleType: document.getElementById("editSchedule").value,
         customSplit: document.getElementById("editSchedule").value === "custom" ? readCustomSplit("edit") : null,
+        fullyPaid: document.getElementById("editFullyPaid").checked,
         paused: document.getElementById("editPaused").checked,
         moveTo: document.getElementById("editMoveTo").value.trim(),
         memo: document.getElementById("editMemo").value.trim()
