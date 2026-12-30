@@ -1053,6 +1053,98 @@
       grid-template-columns: 1fr;
     }
   }
+  .snowball-card {
+    padding: 12px 14px;
+  }
+  .snowball-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .snowball-kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .snowball-kpi-lbl {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .snowball-kpi-val {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .snowball-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sb-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #FFFFFF;
+    font-size: 12px;
+  }
+  .sb-left {
+    flex: 1 1 210px;
+    min-width: 0;
+    word-break: keep-all;
+  }
+  .sb-title {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .sb-arrow {
+    color: var(--text-sub);
+    margin-top: 2px;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .sb-right {
+    flex: 0 0 auto;
+    text-align: right;
+  }
+  .sb-amt {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .sb-status {
+    font-size: 11px;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .sb-status.warn { color: #B45309; }
+  .sb-status.ok { color: #0F766E; }
+  .sb-status.info { color: #1E3A5F; }
+  .sb-tax-note {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-sub);
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  @media (max-width: 600px) {
+    .snowball-kpis {
+      grid-template-columns: 1fr;
+    }
+    .sb-right {
+      text-align: left;
+      width: 100%;
+    }
+  }
   .mat-chart-card {
     padding: 12px 14px 10px;
   }
@@ -1478,6 +1570,18 @@
       <div class="mat-chart-grid" id="maturityChartGrid"></div>
     </div>
 
+    <div class="card snowball-card hidden" id="snowballCard">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div>
+          <h2 class="card-title">만기 스노우볼 시뮬레이션</h2>
+          <span class="card-sub" id="snowballMeta">실제 만기일 기준 자금 이동 · 세후 이자 요약</span>
+        </div>
+      </div>
+      <div class="snowball-kpis" id="snowballKpis"></div>
+      <div class="snowball-list" id="snowballList"></div>
+      <div class="sb-tax-note" id="snowballTaxNote"></div>
+    </div>
+
     <div class="card">
       <div class="card-head">
         <div>
@@ -1651,7 +1755,11 @@
       <div class="coop-links-row">
         <span class="coop-links-label">단위조합 한눈에</span>
         <div class="coop-chips">
-          <a class="coop-chip" href="https://misaving.mibank.me/saving" target="_blank" rel="noopener noreferrer">마이뱅크</a>
+          <a class="coop-chip" href="https://mmall.nonghyup.com/servlet/SFDPM0130R.view?Type=D" target="_blank" rel="noopener noreferrer">농·축협 특판</a>
+          <a class="coop-chip" href="http://www.cu.co.kr/cu/ad/inrstCmpr/findInrst15CmprList.do?mi=201001" target="_blank" rel="noopener noreferrer">신협 전자공시</a>
+          <a class="coop-chip" href="https://www.suhyup-bank.com/ib20/mnu/PBM01281" target="_blank" rel="noopener noreferrer">수협 금리안내</a>
+          <a class="coop-chip" href="https://mgija.com/" target="_blank" rel="noopener noreferrer">새마을금고(엠지이자)</a>
+          <a class="coop-chip" href="https://www.nfcf.or.kr/forest/user.tdf?a=common.HtmlApp&c=6001&page=/kor/intro/Finance02.html&mc=KOR_INTRO_FNC01" target="_blank" rel="noopener noreferrer">산림조합 금융안내</a>
         </div>
       </div>
     </div>
@@ -1661,7 +1769,7 @@
         <div>
           <h2 class="card-title">2. 오늘 금리 (연 세후 순)</h2>
           <span class="card-sub" id="dealsStatus">확인 중</span>
-          <div class="card-sub" style="margin-top:2px;">은행 · 저축은행 기준 (단위조합 특판은 위 마이뱅크에서 확인)</div>
+          <div class="card-sub" style="margin-top:2px;">은행 · 저축은행 기준 (지역농협·축협·수협·신협·새마을금고·산림조합 특판은 위 웹 비교에서 직접 확인)</div>
         </div>
         <button type="button" class="btn btn-sm" id="refreshDealsBtn">새로고침</button>
       </div>
@@ -1849,7 +1957,7 @@
           <select id="editRelaySelect" class="select" style="margin-bottom:6px;">
             <option value="">다른 적금에서 선택</option>
           </select>
-          <input type="text" id="editMoveTo" class="input" placeholder="예: 다음 적금 막달 납입">
+          <input type="text" id="editMoveTo" class="input" placeholder="예: 신목36 1300만 / 청년미래 250만">
         </div>
         <div class="field full">
           <label class="label" for="editMemo">메모 (선택)</label>
@@ -1881,7 +1989,7 @@
     </div>
     <div class="field full">
       <label class="label" for="pasteInput">엑셀에서 제목줄 포함해 Ctrl+C → Ctrl+V 하세요. 지연만기·옮길 곳은 비워 두셔도 됩니다.</label>
-      <textarea id="pasteInput" class="textarea" style="min-height:120px;" placeholder="상품명	기관	금액	금리	최초만기	지연만기	과세	옮길 곳&#10;정기적금 A	OO신협	1,200만	5.8	2027-06-30	2027-07-15	세금우대	정기적금 B 막달&#10;정기예금 B	OO농협	2,000만	4.2	2027-08-10		일반과세	"></textarea>
+      <textarea id="pasteInput" class="textarea" style="min-height:120px;" placeholder="상품명	기관	금액	금리	최초만기	지연만기	과세	옮길 곳&#10;정기적금 A	OO신협	1,200만	5.8	2027-06-30	2027-07-15	세금우대	신목36 1300만 / 청년미래 250만&#10;정기예금 B	OO농협	2,000만	4.2	2027-08-10		일반과세	"></textarea>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
       <span class="card-sub" id="pasteStatus">붙여넣으면 열을 자동으로 인식합니다.</span>
@@ -2116,6 +2224,125 @@
     strip.classList.remove("hidden");
   }
 
+  function renderSnowballOptimizer() {
+    var card = document.getElementById("snowballCard");
+    var kpis = document.getElementById("snowballKpis");
+    var listEl = document.getElementById("snowballList");
+    var taxNoteEl = document.getElementById("snowballTaxNote");
+    var metaEl = document.getElementById("snowballMeta");
+    if (!card || !kpis || !listEl || !taxNoteEl) return;
+
+    var active = state.items.filter(function (x) {
+      return !x.paused && !x.completed && (x.delayMaturity || x.firstMaturity || Number(x.amount) > 0);
+    });
+    if (active.length === 0) {
+      card.classList.add("hidden");
+      kpis.innerHTML = "";
+      listEl.innerHTML = "";
+      taxNoteEl.textContent = "";
+      return;
+    }
+
+    var chain = active.slice().sort(function (a, b) {
+      var da = a.delayMaturity || a.firstMaturity || "9999-99-99";
+      var db = b.delayMaturity || b.firstMaturity || "9999-99-99";
+      return da.localeCompare(db);
+    });
+
+    var totalPrincipal = 0;
+    var totalNetInt = 0;
+    var totalPayout = 0;
+    var totalExcess = 0;
+    var totalIdle = 0;
+    var yearPayout = {};
+    var genTaxExtra = 0;
+    var taxFreeExtra = 0;
+
+    var rowsHtml = chain.map(function (x) {
+      var title = formatAssetTitle(x) || "적금";
+      var amt = Math.max(0, Number(x.amount) || 0);
+      var ret = calcAnnualInterest(x);
+      var payout = amt + ret.net;
+      var payDate = x.delayMaturity || x.firstMaturity || "";
+      var kindTag = x.delayMaturity ? "지연만기" : (x.firstMaturity ? "최초만기" : "만기 미입력");
+      var tax = normalizeTax(x.taxType);
+
+      totalPrincipal += amt;
+      totalNetInt += ret.net;
+      totalPayout += payout;
+      if (payDate && /^\d{4}/.test(payDate)) {
+        var yr = payDate.slice(0, 4);
+        yearPayout[yr] = (yearPayout[yr] || 0) + payout;
+      }
+
+      var rateDec = Math.max(0, Number(x.rate) || 0) / 100;
+      var termM = Math.max(1, Number(x.termMonths) || 12);
+      var annualGross = amt * rateDec;
+      if (tax === "일반과세") {
+        genTaxExtra += Math.round(annualGross * (0.154 - 0.014));
+      } else if (tax === "세금우대") {
+        taxFreeExtra += Math.round(annualGross * 0.014);
+      }
+
+      var splits = parseMoveToSplits(x.moveTo, payout);
+      var splitSum = splits.reduce(function (s, sp) { return s + (Number(sp.amount) || 0); }, 0);
+      var arrowTxt = splits.length > 0
+        ? splits.map(function (sp) { return sp.target + (sp.amount > 0 ? (" " + fmtMan(sp.amount).replace(/ 원$/, "")) : ""); }).join(" + ")
+        : "배분 미지정 (세금우대·비과세 우선 배치)";
+
+      var statusCls = "ok";
+      var statusTxt = "전액 배분 완료";
+      if (splits.length === 0) {
+        statusCls = "info";
+        statusTxt = "미배분 " + fmtMan(payout);
+        totalIdle += payout;
+      } else if (splitSum > payout && payout > 0) {
+        var over = splitSum - payout;
+        statusCls = "warn";
+        statusTxt = "배분 초과 +" + fmtMan(over) + " (수령액 부족)";
+        totalExcess += over;
+      } else if (payout > splitSum && splitSum > 0) {
+        var rem = payout - splitSum;
+        statusCls = "info";
+        statusTxt = "여유 자금 " + fmtMan(rem);
+        totalIdle += rem;
+      }
+
+      return (
+        '<div class="sb-row">' +
+          '<div class="sb-left">' +
+            '<div class="sb-title"><span class="num" style="color:' + (x.delayMaturity ? "#1E3A5F" : "#B45309") + '; margin-right:6px;">' + escapeHtml(payDate || "-") + '</span>' + escapeHtml(title) + ' <span class="badge">' + kindTag + '</span></div>' +
+            '<div class="sb-arrow">→ ' + escapeHtml(arrowTxt) + '</div>' +
+          '</div>' +
+          '<div class="sb-right">' +
+            '<div class="sb-amt num">수령 ' + fmtMan(payout) + '</div>' +
+            '<div class="sb-status num ' + statusCls + '">' + escapeHtml(statusTxt) + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    var years = Object.keys(yearPayout).sort();
+    var yrSummary = years.map(function (yr) { return yr + "년 " + fmtMan(yearPayout[yr]); }).join(" · ");
+    if (metaEl) metaEl.textContent = yrSummary || "실제 만기일 기준 자금 이동 · 세후 이자 요약";
+
+    kpis.innerHTML =
+      '<div class="snowball-kpi"><span class="snowball-kpi-lbl">예상 수령 합계</span><strong class="snowball-kpi-val num">' + fmtMan(totalPayout) + '</strong></div>' +
+      '<div class="snowball-kpi"><span class="snowball-kpi-lbl">예상 세후 이자</span><strong class="snowball-kpi-val num" style="color:#0F766E;">+' + fmtMan(totalNetInt) + '</strong></div>' +
+      '<div class="snowball-kpi"><span class="snowball-kpi-lbl">' + (totalExcess > 0 ? "배분 초과 점검" : "미배분 여유") + '</span><strong class="snowball-kpi-val num" style="color:' + (totalExcess > 0 ? "#B45309" : "#1E3A5F") + ';">' + (totalExcess > 0 ? ("+" + fmtMan(totalExcess) + " 부족") : fmtMan(totalIdle)) + '</strong></div>';
+
+    listEl.innerHTML = rowsHtml;
+
+    var taxMsgs = [];
+    if (genTaxExtra > 0) taxMsgs.push("일반과세(15.4%) 계좌를 세금우대(1.4%)로 전환 시 연 약 +" + fmtMan(genTaxExtra) + " 추가 수익 여지");
+    if (taxFreeExtra > 0) taxMsgs.push("비과세(0%) 한도 활용 시 세금우대 대비 연 약 +" + fmtMan(taxFreeExtra) + " 절세");
+    if (totalExcess > 0) taxMsgs.push("일부 계좌의 옮길 곳 합계가 예상 수령액을 초과합니다. 월 납입액·추가 자금 투입 계획을 점검하세요.");
+    if (totalIdle > 0 && totalExcess === 0) taxMsgs.push("여유 자금은 지역농협·축협·수협·신협·새마을금고·산림조합 세금우대 특판 신규 납입에 우선 배분하면 수익이 커집니다.");
+    taxNoteEl.textContent = taxMsgs.join(" · ");
+
+    card.classList.remove("hidden");
+  }
+
   function renderMaturityChart() {
     var card = document.getElementById("maturityChartCard");
     var grid = document.getElementById("maturityChartGrid");
@@ -2316,6 +2543,41 @@
     return bank + " " + name;
   }
 
+  function parseMoveToSplits(raw, defaultAmt) {
+    var s = String(raw || "").trim();
+    if (!s) return [];
+    var parts = s.split(/[\/+\n,·]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var out = [];
+    parts.forEach(function (part) {
+      var m = part.match(/^(.+?)\s+([0-9][0-9,.]*\s*(?:억|만)?(?:\s*[0-9,.]+\s*만)?\s*원?)$/);
+      if (m) {
+        var target = m[1].trim();
+        var amtStr = m[2].replace(/,/g, "").replace(/원/g, "").trim();
+        var amt = 0;
+        if (/억|만/.test(amtStr)) {
+          amt = parseKrAmount(amtStr);
+        } else {
+          var n = Number(amtStr);
+          if (isFinite(n) && n > 0) amt = n >= 10000 ? Math.round(n) : Math.round(n * 10000);
+        }
+        if (target) {
+          out.push({ target: target, amount: amt });
+          return;
+        }
+      }
+      out.push({ target: part, amount: parts.length === 1 ? (Number(defaultAmt) || 0) : 0 });
+    });
+    return out;
+  }
+
+  function formatMoveToDisplay(raw) {
+    var splits = parseMoveToSplits(raw, 0);
+    if (splits.length === 0) return "";
+    return splits.map(function (sp) {
+      return sp.amount > 0 ? (sp.target + " " + fmtMan(sp.amount).replace(/ 원$/, "")) : sp.target;
+    }).join(" · ");
+  }
+
   function formatKoreanKRW(n, exact) {
     var v = Math.round(Number(n) || 0);
     if (v === 0) return "0원";
@@ -2475,14 +2737,33 @@
   }
 
   /* Idle-gap & Relay target matching */
+  function matchActiveAccountByLabel(label, excludeId) {
+    var q = String(label || "").replace(/\s+/g, "").trim();
+    if (!q) return null;
+    var active = state.items.filter(function (x) { return !x.completed && x.id !== excludeId && x.name; });
+    var exact = active.find(function (x) {
+      var n = String(x.name).replace(/\s+/g, "");
+      return n === q || q.indexOf(n) === 0 || n.indexOf(q) === 0;
+    });
+    if (exact) return exact;
+    var qNums = (q.match(/\d+/) || [""])[0];
+    var qHead = q.slice(0, 2);
+    return active.find(function (x) {
+      var n = String(x.name).replace(/\s+/g, "");
+      if (q.indexOf(n) !== -1) return true;
+      if (qHead.length >= 2 && n.indexOf(qHead) === 0 && (!qNums || n.indexOf(qNums) !== -1)) return true;
+      return false;
+    }) || null;
+  }
+
   function findLinkedTarget(item) {
     if (!item || !item.moveTo) return null;
-    var mv = String(item.moveTo).trim();
-    if (!mv) return null;
-    var active = state.items.filter(function (x) { return !x.completed && x.id !== item.id && x.name; });
-    var exact = active.find(function (x) { return x.name === mv || mv.indexOf(x.name) === 0; });
-    if (exact) return exact;
-    return active.find(function (x) { return mv.indexOf(x.name) !== -1; }) || null;
+    var splits = parseMoveToSplits(item.moveTo, 0);
+    for (var i = 0; i < splits.length; i++) {
+      var hit = matchActiveAccountByLabel(splits[i].target, item.id);
+      if (hit) return hit;
+    }
+    return matchActiveAccountByLabel(item.moveTo, item.id);
   }
 
   function calcIdleGap(item) {
@@ -2564,6 +2845,7 @@
     }
     renderProfitCheckStrip();
     renderMaturityChart();
+    renderSnowballOptimizer();
 
     var pausedCnt = activeItems.filter(function (x) { return x.paused; }).length;
     document.getElementById("ledgerMeta").textContent = (activeItems.length - pausedCnt) + "건 진행" + (pausedCnt > 0 ? " · " + pausedCnt + "건 보류" : "") + " · 세후 만기예상액 기준";
@@ -2590,7 +2872,7 @@
         var gap = x.paused ? null : calcIdleGap(x);
         var gapHtml = gap ? ('<div class="gap-warn">' + gap.days + '일 공백 · 약 ' + fmtWon(gap.lost) + ' 손실 기회</div>') : "";
         var moveHtml = x.moveTo
-          ? ('<span class="move-arrow">→</span> ' + escapeHtml(x.moveTo) + gapHtml)
+          ? ('<span class="move-arrow">→</span> ' + escapeHtml(formatMoveToDisplay(x.moveTo) || x.moveTo) + gapHtml)
           : '<span class="card-sub">-</span>';
         var actionBtn = x.paused
           ? '<span class="card-sub">-</span>'
@@ -2653,19 +2935,12 @@
       var title = formatAssetTitle(x) || "적금";
       var ret = calcAnnualInterest(x);
       var matAmt = (Number(x.amount) || 0) + ret.net;
-      var fDate = parseDateISO(x.firstMaturity);
       var isPaid = !!x.fullyPaid;
+      var moveSplits = parseMoveToSplits(x.moveTo, matAmt);
 
-      if (!isPaid && fDate && x.scheduleType === "custom") {
-        var cTxt = formatCustomSplitSummary(x.customSplit);
-        if (cTxt) {
-          pushStep(fmtDateISO(addMonths(fDate, -1)), "deposit", x.id + ":custom", title + " 세부 납입 (" + cTxt + ")", 0);
-        }
-      } else if (!isPaid && fDate && x.scheduleType !== "monthly" && Number(x.amount) > 0) {
-        var sp = calcOptimalSplit(x);
-        if (sp.last > 0) {
-          pushStep(fmtDateISO(addMonths(fDate, -1)), "deposit", x.id + ":last", title + " 막달 일괄 입금 (" + fmtMan(sp.last) + ")", sp.last);
-        }
+      if (!isPaid && x.nextDepositDate && /^\d{4}-\d{2}-\d{2}$/.test(x.nextDepositDate)) {
+        var depAmt = Math.max(0, Number(x.monthly) || 0);
+        pushStep(x.nextDepositDate, "deposit", x.id + ":nextdep", title + " 납입", depAmt);
       }
 
       if (x.firstMaturity) {
@@ -2674,14 +2949,18 @@
         } else {
           pushStep(x.firstMaturity, "first", x.id + ":fclose", title + " 해지", matAmt);
           groups[x.firstMaturity].rollId = x.id;
-          if (x.moveTo) pushStep(x.firstMaturity, "first", x.id + ":fmove", x.moveTo + " 입금", matAmt);
+          moveSplits.forEach(function (sp, si) {
+            pushStep(x.firstMaturity, "first", x.id + ":fmove:" + si, sp.target + " 입금", sp.amount);
+          });
         }
       }
 
       if (x.delayMaturity) {
         pushStep(x.delayMaturity, "delay", x.id + ":dclose", title + " 지연만기 해지", matAmt);
         groups[x.delayMaturity].rollId = x.id;
-        if (x.moveTo) pushStep(x.delayMaturity, "delay", x.id + ":dmove", x.moveTo + " 입금", matAmt);
+        moveSplits.forEach(function (sp, si) {
+          pushStep(x.delayMaturity, "delay", x.id + ":dmove:" + si, sp.target + " 입금", sp.amount);
+        });
       }
     });
 
@@ -3552,7 +3831,8 @@
         fullyPaid: isFullyPaid,
         paused: false,
         moveTo: mRaw,
-        memo: statusRaw && !isFullyPaid ? ("다음납입: " + String(statusRaw).trim()) : ""
+        nextDepositDate: !isFullyPaid ? parseKrDate(statusRaw) : "",
+        memo: statusRaw && !isFullyPaid && !parseKrDate(statusRaw) ? ("다음납입: " + String(statusRaw).trim()) : ""
       };
       if (eiVal > 0) obj.expectedInterest = eiVal;
       if (mtVal > 0) obj.maturityTotal = mtVal;
@@ -3685,11 +3965,22 @@
       ? others.map(function (o) { return '<option value="' + escapeHtml(o.id) + '">' + escapeHtml(o.name) + ' (현재 ' + fmtMan(o.amount) + ')</option>'; }).join("")
       : '<option value="">합산할 다른 적금이 없습니다</option>';
 
-    var matched = findLinkedTarget(item);
+    var splits = parseMoveToSplits(item.moveTo, expected);
+    var matchedSplit = null;
+    var matched = null;
+    for (var si = 0; si < splits.length; si++) {
+      var cand = matchActiveAccountByLabel(splits[si].target, item.id);
+      if (cand) { matched = cand; matchedSplit = splits[si]; break; }
+    }
+    if (!matched) matched = findLinkedTarget(item);
     var actionSel = document.getElementById("rollAction");
     if (matched) {
       actionSel.value = "add_to_existing";
       destSel.value = matched.id;
+      if (matchedSplit && matchedSplit.amount > 0 && splits.length > 1) {
+        document.getElementById("rollActualAmt").value = matchedSplit.amount;
+        document.getElementById("rollActualHint").textContent = "분할 금액 " + fmtWon(matchedSplit.amount) + " 자동 반영 (전체 수령액 " + fmtWon(expected) + ")";
+      }
     } else {
       actionSel.value = "new_item";
     }
