@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>선납이연 장부</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1E3A5F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="선납이연 장부">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20192%20192%22%3E%3Crect%20width=%22192%22%20height=%22192%22%20rx=%2238%22%20fill=%22%231E3A5F%22/%3E%3Ctext%20x=%2296%22%20y=%22122%22%20font-family=%22sans-serif%22%20font-size=%2284%22%20font-weight=%22700%22%20text-anchor=%22middle%22%20fill=%22%23FFFFFF%22%3E%EC%84%A0%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #F6F7F8;
@@ -753,6 +760,56 @@
     font-size: 11px;
     color: var(--text-sub);
     white-space: nowrap;
+  }
+  .deal-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .deal-right {
+    flex: 0 0 auto;
+    text-align: right;
+  }
+  .deals-more-btn {
+    width: 100%;
+    margin-top: 10px;
+    justify-content: center;
+    background: var(--surface);
+  }
+  .prod-name, .prod-sub, .deal-name, .deal-meta, .todo-text, .goal-title {
+    word-break: keep-all;
+  }
+  @media (max-width: 640px) {
+    .deal-item {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      padding: 11px 2px;
+    }
+    .deal-right {
+      text-align: left;
+      width: 100%;
+    }
+    .deal-rate {
+      white-space: normal;
+      word-break: keep-all;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .deal-net {
+      white-space: normal;
+      word-break: keep-all;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .deal-name {
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      line-height: 1.38;
+    }
+    .deal-meta {
+      line-height: 1.4;
+      margin-top: 2px;
+    }
   }
 
   .deal-filters {
@@ -2170,6 +2227,7 @@
     savedDeals: [],
     dealsUpdatedAt: "",
     dealsMode: "idle",
+    dealsVisibleCount: 20,
     expandedDealKey: "", 
     prefs: {
       goalTarget: 100000000,
@@ -3044,18 +3102,32 @@
     }
 
     if (scored.length > 0) {
-      scored.sort(function (a, b) {
+      var savedRows = scored.filter(function (s) { return s.isSaved; });
+      var liveRows = scored.filter(function (s) { return !s.isSaved; });
+      savedRows.sort(function (a, b) {
         if (Math.abs(b.rankScore - a.rankScore) > 0.0001) return b.rankScore - a.rankScore;
         return b.afterTaxRate - a.afterTaxRate;
       });
+      liveRows.sort(function (a, b) {
+        if (Math.abs(b.rankScore - a.rankScore) > 0.0001) return b.rankScore - a.rankScore;
+        return b.afterTaxRate - a.afterTaxRate;
+      });
+      var visCap = Math.max(20, Number(state.dealsVisibleCount) || 20);
+      var shownLive = liveRows.slice(0, visCap);
+      var remainingLive = Math.max(0, liveRows.length - shownLive.length);
+      var visibleRows = savedRows.concat(shownLive);
 
       var dateLabel = state.dealsUpdatedAt ? ("오늘 금리 (" + String(state.dealsUpdatedAt).slice(0, 10) + ")") : "오늘 금리";
-      var savedSuffix = savedCount > 0 ? (" (단위조합 " + savedCount + "건)") : "";
-      stEl.textContent = (state.dealsMode === "live" && state.deals.length > 0)
-        ? (dateLabel + " · " + scored.length + "건 표시" + savedSuffix)
-        : ("단위조합 저장 " + savedCount + "건");
+      var savedSuffix = savedCount > 0 ? (" · 단위조합 " + savedCount + "건 고정") : "";
+      if (state.dealsMode === "live" && state.deals.length > 0) {
+        stEl.textContent = liveRows.length > shownLive.length
+          ? (dateLabel + " · 상위 " + shownLive.length + "건 표시 (전체 " + liveRows.length + "건)" + savedSuffix)
+          : (dateLabel + " · " + liveRows.length + "건 표시" + savedSuffix);
+      } else {
+        stEl.textContent = "단위조합 저장 " + savedCount + "건";
+      }
 
-      listEl.innerHTML = scored.slice(0, 25).map(function (s) {
+      var rowsHtml = visibleRows.map(function (s) {
         var bCls = s.ev.level === "good" ? "badge-good" : (s.ev.level === "caution" ? "badge-caution" : "");
         var coopBadge = s.isSaved ? '<span class="badge badge-coop">단위조합</span>' : '';
         var restBadge = s.restricted ? '<span class="badge">제한 있음</span>' : '';
@@ -3099,11 +3171,11 @@
           '<div class="deal-row-wrap">' +
             '<div class="deal-main-line">' +
               '<button type="button" class="deal-item" data-deal-key="' + escapeHtml(s.key) + '" aria-expanded="' + (isOpen ? "true" : "false") + '">' +
-                '<div>' +
+                '<div class="deal-left">' +
                   '<div class="deal-name"><span class="badge ' + bCls + '">' + escapeHtml(s.ev.badge) + '</span>' + coopBadge + restBadge + escapeHtml(s.name) + '</div>' +
                   '<div class="deal-meta">' + s.term + '개월 · ' + escapeHtml(s.taxType) + (s.raw.max_limit && s.isSaved ? " · 한도 " + fmtMan(s.raw.max_limit) : "") + (s.raw.rsrv_type_nm && !s.isSaved ? " · " + escapeHtml(s.raw.rsrv_type_nm) : "") + (s.channel ? " · " + escapeHtml(s.channel) : "") + '</div>' +
                 '</div>' +
-                '<div style="text-align:right;">' +
+                '<div class="deal-right">' +
                   '<div class="deal-rate num">' + rateLine + '</div>' +
                   '<div class="deal-net num">' + netLabel + '</div>' +
                 '</div>' +
@@ -3114,6 +3186,11 @@
           '</div>'
         );
       }).join("");
+      if (remainingLive > 0) {
+        var nextAdd = Math.min(20, remainingLive);
+        rowsHtml += '<button type="button" class="btn deals-more-btn" data-load-more-deals="1">더 보기 (+' + nextAdd + '건 · 남은 ' + remainingLive + '건)</button>';
+      }
+      listEl.innerHTML = rowsHtml;
       return;
     }
 
@@ -3684,18 +3761,25 @@
 
     var pNextBtn = document.getElementById("profitNextBtn");
     if (pNextBtn) pNextBtn.addEventListener("click", function () { switchTab("todo"); });
-    document.getElementById("refreshDealsBtn").addEventListener("click", function () { fetchLiveDeals(true); });
+    document.getElementById("refreshDealsBtn").addEventListener("click", function () { state.dealsVisibleCount = 20; fetchLiveDeals(true); });
     document.getElementById("dealFilterChips").addEventListener("click", function (e) {
       var chip = e.target.closest("[data-dfilter]");
       if (!chip) return;
       var key = chip.getAttribute("data-dfilter");
       if (key === "min6m") state.prefs.filterMin6m = !(state.prefs.filterMin6m !== false);
       if (key === "generalOnly") state.prefs.filterGeneralOnly = !(state.prefs.filterGeneralOnly !== false);
+      state.dealsVisibleCount = 20;
       state.expandedDealKey = "";
       saveState();
       renderLiveDeals();
     });
     document.getElementById("liveDealsList").addEventListener("click", function (e) {
+      var moreBtn = e.target.closest("[data-load-more-deals]");
+      if (moreBtn) {
+        state.dealsVisibleCount = (Number(state.dealsVisibleCount) || 20) + 20;
+        renderLiveDeals();
+        return;
+      }
       var delBtn = e.target.closest("[data-del-saved]");
       if (delBtn) {
         e.stopPropagation();
