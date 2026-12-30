@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>선납이연 장부</title>
 <link rel="manifest" href="./manifest.json">
@@ -11,6 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="선납이연 장부">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20192%20192%22%3E%3Crect%20width=%22192%22%20height=%22192%22%20rx=%2238%22%20fill=%22%231E3A5F%22/%3E%3Ctext%20x=%2296%22%20y=%22122%22%20font-family=%22sans-serif%22%20font-size=%2284%22%20font-weight=%22700%22%20text-anchor=%22middle%22%20fill=%22%23FFFFFF%22%3E%EC%84%A0%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="192x192" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20192%20192%22%3E%3Crect%20width=%22192%22%20height=%22192%22%20rx=%2238%22%20fill=%22%231E3A5F%22/%3E%3Ctext%20x=%2296%22%20y=%22122%22%20font-family=%22sans-serif%22%20font-size=%2284%22%20font-weight=%22700%22%20text-anchor=%22middle%22%20fill=%22%23FFFFFF%22%3E%EC%84%A0%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #F6F7F8;
@@ -18,7 +20,7 @@
     --surface: #F9FAFB;
     --text: #111827;
     --text-sub: #4B5563;
-    --text-muted: #6B7280;
+    --text-muted: #5B6472;
     --line: #E5E7EB;
     --line-strong: #CBD5E1;
     --accent: #1E3A5F;
@@ -50,9 +52,11 @@
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   button, input, select, textarea {
@@ -756,6 +760,11 @@
     white-space: nowrap;
   }
 
+  .ledger td.num,
+  .prod-sub .nowrap,
+  .nowrap {
+    white-space: nowrap;
+  }
   .deal-net {
     font-size: 11px;
     color: var(--text-sub);
@@ -1368,9 +1377,9 @@
       grid-column: 1 / -1;
     }
   }
-  table.ledger tbody tr.is-paused {
-    opacity: 0.52;
-    background: #FAFAFA;
+  table.ledger tbody tr.is-paused td {
+    color: var(--text-muted);
+    background: #F9FAFB;
   }
   .paused-check {
     display: flex;
@@ -1509,6 +1518,208 @@
       flex-wrap: wrap;
     }
   }
+
+  .data-manage-bar {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .privacy-note {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .data-manage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .owner-limit-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .owner-pill {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #F3F4F6;
+    color: #1F2937;
+    border: 1px solid var(--border);
+  }
+  .owner-pill.warn {
+    background: #FEF3C7;
+    border-color: #F59E0B;
+    color: #92400E;
+    font-weight: 600;
+  }
+  .owner-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 6px;
+    margin-left: 4px;
+    border-radius: 999px;
+    background: #E0E7FF;
+    color: #1E3A5F;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .holiday-badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 5px;
+    margin-top: 2px;
+    border-radius: 4px;
+    background: #FEF3C7;
+    color: #92400E;
+    font-weight: 600;
+  }
+  .todo-chk {
+    width: 21px;
+    height: 21px;
+    min-width: 21px;
+    min-height: 21px;
+    accent-color: #1E3A5F;
+    cursor: pointer;
+  }
+  .alloc-guide {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+  }
+  .alloc-guide-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1E3A5F;
+    margin-bottom: 8px;
+  }
+  .alloc-step {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #111827;
+    padding: 5px 0;
+    border-bottom: 1px dashed #E2E8F0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .alloc-step:last-child { border-bottom: none; padding-bottom: 0; }
+  .toast-undo-btn {
+    margin-left: 10px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.45);
+    background: rgba(255,255,255,0.16);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    .card-sub, .profit-sub, .deal-meta, .deal-net, .year-box-sub, .privacy-note, .owner-pill, .alloc-step {
+      font-size: 12px !important;
+    }
+    .data-manage-actions { width: 100%; }
+  }
+
+  .compare-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .cmp-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cmp-card.best {
+    border-color: #1E3A5F;
+    background: #EFF6FF;
+  }
+  .cmp-title { font-size: 12px; font-weight: 700; color: #1E3A5F; }
+  .cmp-val { font-size: 14px; font-weight: 700; color: #111827; }
+  .cmp-sub { font-size: 11.5px; color: #5B6472; }
+  .prepay-box {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+  }
+  .prepay-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1E3A5F;
+    margin-bottom: 6px;
+  }
+  .prepay-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .prepay-out {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: #111827;
+    line-height: 1.45;
+  }
+  .pwa-guide {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #F8FAFC;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    color: #374151;
+    width: 100%;
+  }
+  .pwa-guide summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #1E3A5F;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+  }
+  .pwa-guide p { margin: 6px 0 0; line-height: 1.5; }
+  @media (max-width: 600px) {
+    .input, .select, .textarea {
+      font-size: 16px !important;
+    }
+    .close-btn {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .btn-sm, .coop-chip, .seg-btn, .tab {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .compare-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+  .shell { padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
 </style>
 </head>
 <body>
@@ -1535,10 +1746,11 @@
   <!-- ① 만기·이체 장부 -->
   <section class="panel active" id="panelLedger" role="tabpanel" aria-labelledby="tabLedger">
     <div class="guardrail hidden" id="taxGuardrail" role="status"></div>
+    <div class="owner-limit-strip hidden" id="ownerLimitStrip" aria-label="명의자별 세금우대 한도"></div>
 
     <div class="profit-strip hidden" id="profitCheckStrip" aria-label="수익 점검">
       <div class="profit-cell">
-        <span class="profit-lbl">유휴 공백</span>
+        <span class="profit-lbl">쉬는 기간(이자 공백)</span>
         <span class="profit-val num" id="profitGapVal">0건</span>
         <span class="profit-sub num" id="profitGapSub">공백 없음</span>
       </div>
@@ -1573,13 +1785,14 @@
     <div class="card snowball-card hidden" id="snowballCard">
       <div class="card-head" style="margin-bottom:8px;">
         <div>
-          <h2 class="card-title">만기 스노우볼 시뮬레이션</h2>
+          <h2 class="card-title">만기 자금 이어 굴리기</h2>
           <span class="card-sub" id="snowballMeta">실제 만기일 기준 자금 이동 · 세후 이자 요약</span>
         </div>
       </div>
       <div class="snowball-kpis" id="snowballKpis"></div>
       <div class="snowball-list" id="snowballList"></div>
       <div class="sb-tax-note" id="snowballTaxNote"></div>
+      <div class="alloc-guide hidden" id="nextAllocGuide"></div>
     </div>
 
     <div class="card">
@@ -1591,7 +1804,6 @@
         <div class="btn-group">
           <span class="badge badge-first">최초만기</span>
           <span class="badge badge-delay">지연만기</span>
-          <button type="button" class="btn btn-sm btn-ghost" id="clearAllBtn">비우기</button>
         </div>
       </div>
 
@@ -1626,6 +1838,25 @@
         <summary id="completedSummary">완료 내역 (0건)</summary>
         <div class="completed-list" id="completedList"></div>
       </details>
+
+      <div class="data-manage-bar" id="dataManageBar">
+        <div class="privacy-note">이 기기에만 저장되며 다른 가족 기기와 자동 공유되지 않습니다.</div>
+        <div class="data-manage-actions">
+          <button type="button" class="btn btn-sm" id="exportIcsBtn">만기 일정 캘린더 저장 (.ics)</button>
+          <button type="button" class="btn btn-sm" id="copyTsvBtn">표로 복사 (카톡/엑셀 공유)</button>
+          <button type="button" class="btn btn-sm" id="exportBackupBtn">백업 저장</button>
+          <button type="button" class="btn btn-sm" id="importBackupBtn">백업 불러오기</button>
+          <input type="file" id="importBackupFile" accept=".json,application/json" hidden>
+          <button type="button" class="btn btn-sm btn-ghost" id="clearAllBtn">비우기</button>
+        </div>
+        <details class="pwa-guide">
+          <summary>홈 화면에 추가 방법 (앱처럼 쓰기)</summary>
+          <p><strong>갤럭시 (카카오톡에서 열었을 때):</strong> 우측 하단/상단 메뉴(⋮) → <strong>다른 브라우저로 열기</strong>를 먼저 눌러 주세요.</p>
+          <p><strong>삼성 인터넷:</strong> 하단 메뉴(<strong>≡</strong>) → <strong>현재 페이지 추가</strong> → <strong>홈 화면</strong></p>
+          <p><strong>크롬 (안드로이드):</strong> 우측 상단 메뉴(⋮) → <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong></p>
+          <p style="color:var(--text-muted);"><strong>아이폰 (사파리):</strong> 하단 공유 버튼(□↑) → <strong>홈 화면에 추가</strong></p>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -1680,7 +1911,7 @@
         </div>
         <div class="field">
           <label class="label" for="goalRateInput">운용 기준 금리 (연 %)</label>
-          <input type="number" id="goalRateInput" class="input num" min="0" max="20" step="0.1" value="4.5">
+          <input type="number" id="goalRateInput" class="input num" min="0" max="20" step="0.1" value="4.5" inputmode="decimal">
         </div>
         <div class="field">
           <label class="label" for="goalTaxSelect">과세 유형</label>
@@ -1727,8 +1958,25 @@
   <!-- ④ 특판 비교 -->
   <section class="panel" id="panelDeals" role="tabpanel" aria-labelledby="tabDeals">
     <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">1. 오늘 금리 (연 세후 순)</h2>
+          <span class="card-sub" id="dealsStatus">확인 중</span>
+          <div class="card-sub" style="margin-top:2px;">남는 자금이 쉬지 않게 <strong>연 세후 금리가 높은 순</strong>으로 먼저 고르세요 · 은행·저축은행 기준 (지역농협·축협·수협·신협·새마을금고·산림조합은 아래 공식 포털에서 확인)</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="refreshDealsBtn">새로고침</button>
+      </div>
+      <div class="deal-filters" id="dealFilterChips">
+        <button type="button" class="seg-btn active" data-dfilter="min6m" id="chipMin6m">6개월 이상</button>
+        <button type="button" class="seg-btn active" data-dfilter="generalOnly" id="chipGeneralOnly">일반 가입만</button>
+        <button type="button" class="seg-btn active" data-dfilter="onlineOnly" id="chipOnlineOnly">비대면만</button>
+      </div>
+      <div id="liveDealsList"></div>
+    </div>
+
+    <div class="card">
       <div class="card-head" style="margin-bottom:8px;">
-        <h2 class="card-title">1. 금리 추세 · 기준</h2>
+        <h2 class="card-title">2. 금리 추세 · 기준 <span class="card-sub" style="font-weight:400;">(참고용)</span></h2>
         <span class="card-sub" id="trendHint">직접 입력 기준 연 3.50%</span>
       </div>
       <div class="seg" id="trendSeg" style="margin-bottom:10px;">
@@ -1736,48 +1984,19 @@
         <button type="button" class="seg-btn active" data-trend="flat">보합</button>
         <button type="button" class="seg-btn" data-trend="up">금리 상승 예상</button>
       </div>
-      <div class="card-sub" id="trendRuleNote" style="margin:-4px 0 10px;">판정 기준: 추세 반영 없음 → 세후 금리와 기준 금리만 단순 비교</div>
+      <div class="card-sub" id="trendRuleNote" style="margin:-4px 0 10px;">(참고용) 금리 변동 가정 및 파킹·보유 평균 대비 비교 기준 · 추세 반영 없음</div>
       <div class="form-grid">
         <div class="field">
           <label class="label" for="trendShiftInput">예상 변동폭 (±%p)</label>
-          <input type="number" id="trendShiftInput" class="input num" min="0" max="3" step="0.1" value="0.5">
+          <input type="number" id="trendShiftInput" class="input num" min="0" max="3" step="0.1" value="0.5" inputmode="decimal">
           <span class="card-sub" style="margin-top:4px; display:block;">향후 금리 변동 가정치 (기본 ±0.5%p)</span>
         </div>
         <div class="field">
           <label class="label" for="trendBenchInput">비교 기준 금리 (연 %)</label>
-          <input type="number" id="trendBenchInput" class="input num" min="0" max="15" step="0.1" value="3.5">
+          <input type="number" id="trendBenchInput" class="input num" min="0" max="15" step="0.1" value="3.5" inputmode="decimal">
           <span class="card-sub" style="margin-top:4px; display:block;">비교할 파킹통장·예적금 금리 (보유 적금 등록 시 자동 평균)</span>
         </div>
       </div>
-    </div>
-
-    <div class="card coop-links-card">
-      <div class="coop-links-row">
-        <span class="coop-links-label">단위조합 한눈에</span>
-        <div class="coop-chips">
-          <a class="coop-chip" href="https://mmall.nonghyup.com/servlet/SFDPM0130R.view?Type=D" target="_blank" rel="noopener noreferrer">농·축협 특판</a>
-          <a class="coop-chip" href="http://www.cu.co.kr/cu/ad/inrstCmpr/findInrst15CmprList.do?mi=201001" target="_blank" rel="noopener noreferrer">신협 전자공시</a>
-          <a class="coop-chip" href="https://www.suhyup-bank.com/ib20/mnu/PBM01281" target="_blank" rel="noopener noreferrer">수협 금리안내</a>
-          <a class="coop-chip" href="https://mgija.com/" target="_blank" rel="noopener noreferrer">새마을금고(엠지이자)</a>
-          <a class="coop-chip" href="https://www.nfcf.or.kr/forest/user.tdf?a=common.HtmlApp&c=6001&page=/kor/intro/Finance02.html&mc=KOR_INTRO_FNC01" target="_blank" rel="noopener noreferrer">산림조합 금융안내</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2 class="card-title">2. 오늘 금리 (연 세후 순)</h2>
-          <span class="card-sub" id="dealsStatus">확인 중</span>
-          <div class="card-sub" style="margin-top:2px;">은행 · 저축은행 기준 (지역농협·축협·수협·신협·새마을금고·산림조합 특판은 위 웹 비교에서 직접 확인)</div>
-        </div>
-        <button type="button" class="btn btn-sm" id="refreshDealsBtn">새로고침</button>
-      </div>
-      <div class="deal-filters" id="dealFilterChips">
-        <button type="button" class="seg-btn active" data-dfilter="min6m" id="chipMin6m">6개월 이상</button>
-        <button type="button" class="seg-btn active" data-dfilter="generalOnly" id="chipGeneralOnly">일반 가입만</button>
-      </div>
-      <div id="liveDealsList"></div>
     </div>
 
     <div class="card" id="promoInputCard">
@@ -1794,15 +2013,15 @@
         </div>
         <div class="field">
           <label class="label" for="promoRate">금리 (연 %)</label>
-          <input type="number" id="promoRate" class="input num" min="0" max="20" step="0.05" value="6.0" placeholder="예: 5.2">
+          <input type="number" id="promoRate" class="input num" min="0" max="20" step="0.05" value="6.0" placeholder="예: 5.2" inputmode="decimal">
         </div>
         <div class="field">
           <label class="label" for="promoMonths">기간 (개월)</label>
-          <input type="number" id="promoMonths" class="input num" min="1" max="60" value="12">
+          <input type="number" id="promoMonths" class="input num" min="1" max="60" value="12" inputmode="numeric">
         </div>
         <div class="field">
           <label class="label" for="promoMonthly">월 납입액 (원)</label>
-          <input type="number" id="promoMonthly" class="input num" min="10000" step="10000" value="1000000">
+          <input type="number" id="promoMonthly" class="input num" min="10000" step="10000" value="1000000" inputmode="numeric">
           <span class="amt-hint" id="promoMonthlyHint">100만 원</span>
         </div>
         <div class="field">
@@ -1854,12 +2073,37 @@
       </div>
 
       <div class="tl-strip" id="promoTimeline"></div>
+      <div class="prepay-box" id="promoPrepayBox">
+        <div class="prepay-head"><span>선납 = 이연 막달 입금일 계산기</span></div>
+        <div class="prepay-grid">
+          <input type="date" id="promoJoinDate" class="input" aria-label="가입일">
+          <select id="promoPrepayMode" class="select" aria-label="선납이연 방식">
+            <option value="1_last">첫달 1회차 → 막달 일괄</option>
+            <option value="6_1_5">6-1-5 분할 (12개월 기준)</option>
+          </select>
+        </div>
+        <div class="prepay-out num" id="promoPrepayOut">가입일을 선택하면 선납일수≈이연일수를 맞추는 막달 납입일을 계산합니다.</div>
+      </div>
 
       <div class="sheet-actions" style="border-top:none; padding-top:8px;">
         <button type="button" class="btn" id="savePromoToListBtn">목록에 저장</button>
         <button type="button" class="btn btn-primary" id="addPromoToLedgerBtn">장부에 추가</button>
       </div>
     </div>
+
+    <details class="card coop-links-card">
+      <summary class="coop-links-label" style="cursor:pointer;">공식 포털 바로가기 (수협·산림조합 등 백업용)</summary>
+      <div class="coop-links-row" style="margin-top:8px;">
+        <span class="coop-links-label">단위조합 한눈에</span>
+        <div class="coop-chips">
+          <a class="coop-chip" href="https://mmall.nonghyup.com/servlet/SFDPM0130R.view?Type=D" target="_blank" rel="noopener noreferrer">농·축협 특판</a>
+          <a class="coop-chip" href="https://www.cu.co.kr/cu/ad/inrstCmpr/findInrst15CmprList.do?mi=201001" target="_blank" rel="noopener noreferrer">신협 전자공시</a>
+          <a class="coop-chip" href="https://www.suhyup-bank.com/ib20/mnu/PBM01281" target="_blank" rel="noopener noreferrer">수협 금리안내</a>
+          <a class="coop-chip" href="https://mgija.com/" target="_blank" rel="noopener noreferrer">새마을금고(엠지이자)</a>
+          <a class="coop-chip" href="https://www.nfcf.or.kr/forest/user.tdf?a=common.HtmlApp&c=6001&page=/kor/intro/Finance02.html&mc=KOR_INTRO_FNC01" target="_blank" rel="noopener noreferrer">산림조합 금융안내</a>
+        </div>
+      </div>
+    </details>
   </section>
 </div>
 
@@ -1873,18 +2117,22 @@
     <form id="itemForm">
       <input type="hidden" id="editId">
       <div class="form-grid">
-        <div class="field full">
+        <div class="field">
           <label class="label" for="editName">상품명 · 기관</label>
           <input type="text" id="editName" class="input" required placeholder="예: OO신협 정기적금">
         </div>
         <div class="field">
+          <label class="label" for="editOwner">명의자 (선택 · 가족별 분리)</label>
+          <input type="text" id="editOwner" class="input" placeholder="예: 본인, 아빠, 엄마">
+        </div>
+        <div class="field">
           <label class="label" for="editAmount">원금 (원)</label>
-          <input type="number" id="editAmount" class="input num" required min="0" step="1000" placeholder="예: 5000000">
+          <input type="number" id="editAmount" class="input num" required min="0" step="1000" placeholder="예: 5000000" inputmode="numeric">
           <span class="amt-hint" id="editAmountHint"></span>
         </div>
         <div class="field">
           <label class="label" for="editRate">연 금리 (%)</label>
-          <input type="number" id="editRate" class="input num" required min="0" max="30" step="0.05" placeholder="예: 5.2">
+          <input type="number" id="editRate" class="input num" required min="0" max="30" step="0.05" placeholder="예: 5.2" inputmode="decimal">
         </div>
         <div class="field">
           <label class="label" for="editFirstMat">최초만기</label>
@@ -1904,11 +2152,11 @@
         </div>
         <div class="field">
           <label class="label" for="editTermMonths">기간 (개월 · 자동 분할용)</label>
-          <input type="number" id="editTermMonths" class="input num" min="1" max="60" value="12">
+          <input type="number" id="editTermMonths" class="input num" min="1" max="60" value="12" inputmode="numeric">
         </div>
         <div class="field">
           <label class="label" for="editMonthly">첫달 납입 (월 최대 한도)</label>
-          <input type="number" id="editMonthly" class="input num" min="0" step="10000" value="0" placeholder="예: 500000">
+          <input type="number" id="editMonthly" class="input num" min="0" step="10000" value="0" placeholder="예: 500000" inputmode="numeric">
         </div>
         <div class="field full" style="margin-top:-4px;">
           <span class="card-sub">월 2~50만 원 상품이면 최대 한도(50만 원)로 총액을 채우고 나머지를 막달에 몰아넣어야 이자가 최대예요.</span>
@@ -1970,6 +2218,20 @@
         <strong class="num" id="editPreviewNet">0원</strong>
       </div>
       <div class="tax-tip" id="editSplitPreview"></div>
+      <div class="prepay-box" id="editPrepayBox">
+        <div class="prepay-head">
+          <span>선납 = 이연 막달 입금일 계산기</span>
+          <button type="button" class="btn btn-sm" id="editPrepayApplyBtn">메모에 적용</button>
+        </div>
+        <div class="prepay-grid">
+          <input type="date" id="editJoinDate" class="input" aria-label="가입일">
+          <select id="editPrepayMode" class="select" aria-label="선납이연 방식">
+            <option value="1_last">첫달 1회차 → 막달 일괄</option>
+            <option value="6_1_5">6-1-5 분할 (12개월 기준)</option>
+          </select>
+        </div>
+        <div class="prepay-out num" id="editPrepayOut">가입일을 선택하면 선납일수≈이연일수를 맞추는 막달 납입일을 계산합니다.</div>
+      </div>
       <div class="tax-tip" id="editTaxTip"></div>
 
       <div class="sheet-actions">
@@ -1988,7 +2250,7 @@
       <button type="button" class="close-btn" id="pasteCloseBtn" aria-label="닫기">&times;</button>
     </div>
     <div class="field full">
-      <label class="label" for="pasteInput">엑셀에서 제목줄 포함해 Ctrl+C → Ctrl+V 하세요. 지연만기·옮길 곳은 비워 두셔도 됩니다.</label>
+      <label class="label" for="pasteInput">엑셀에서 제목줄 포함해 복사해 붙여넣으세요 (PC: Ctrl+C → Ctrl+V). 지연만기·옮길 곳은 비워 두셔도 됩니다.</label>
       <textarea id="pasteInput" class="textarea" style="min-height:120px;" placeholder="상품명	기관	금액	금리	최초만기	지연만기	과세	옮길 곳&#10;정기적금 A	OO신협	1,200만	5.8	2027-06-30	2027-07-15	세금우대	신목36 1300만 / 청년미래 250만&#10;정기예금 B	OO농협	2,000만	4.2	2027-08-10		일반과세	"></textarea>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
@@ -2039,7 +2301,7 @@
     <div class="form-grid">
       <div class="field full">
         <label class="label" for="rollActualAmt">실제 수령액 (원 · 은행 이자 차액 수정 가능)</label>
-        <input type="number" id="rollActualAmt" class="input num" min="0" step="1">
+        <input type="number" id="rollActualAmt" class="input num" min="0" step="1" inputmode="numeric">
         <span class="amt-hint" id="rollActualHint"></span>
       </div>
       <div class="field full">
@@ -2184,8 +2446,11 @@
       }
       if (normalizeTax(x.taxType) === "일반과세") {
         genCount++;
-        var gross = Math.max(0, Number(x.amount) || 0) * ((Number(x.rate) || 0) / 100);
-        taxGainTotal += Math.round(gross * (0.154 - 0.014));
+        var netI = calcAnnualInterest(x).net;
+        var preTaxI = netI > 0
+          ? (netI / (1 - 0.154))
+          : (Math.max(0, Number(x.amount) || 0) * ((Number(x.rate) || 0) / 100) * (Math.max(1, Number(x.termMonths) || 12) / 12));
+        taxGainTotal += Math.round(preTaxI * (0.154 - 0.014));
       }
       var targetIso = x.delayMaturity || x.firstMaturity || "";
       var td = parseDateISO(targetIso);
@@ -2208,7 +2473,7 @@
     var taxSub = document.getElementById("profitTaxSub");
     taxVal.textContent = genCount > 0 ? (genCount + "건 · +" + fmtMan(taxGainTotal) + " 가능") : "0건";
     taxVal.className = "profit-val num " + (genCount > 0 ? "warn" : "good");
-    taxSub.textContent = genCount > 0 ? "일반과세 → 세금우대(1.4%) 전환 시" : "세금우대·비과세 최적화됨";
+    taxSub.textContent = genCount > 0 ? "일반과세 → 세금우대(1.4%) 전환 시 (3,000만 한도 내)" : "세금우대·비과세 최적화됨";
 
     var nextVal = document.getElementById("profitNextVal");
     var nextSub = document.getElementById("profitNextSub");
@@ -2224,6 +2489,74 @@
     strip.classList.remove("hidden");
   }
 
+  function computeSnowballChain() {
+    var active = state.items.filter(function (x) {
+      return !x.paused && !x.completed && (x.delayMaturity || x.firstMaturity || Number(x.amount) > 0);
+    });
+    var chain = active.slice().sort(function (a, b) {
+      var da = a.delayMaturity || a.firstMaturity || "9999-99-99";
+      var db = b.delayMaturity || b.firstMaturity || "9999-99-99";
+      return da.localeCompare(db);
+    });
+
+    var incomingMap = {};
+    var byId = {};
+    var nodes = chain.map(function (x) {
+      var title = formatAssetTitle(x) || "적금";
+      var baseAmt = Math.max(0, Number(x.amount) || 0);
+      var ret = calcAnnualInterest(x);
+      var payDate = x.delayMaturity || x.firstMaturity || "";
+      var incomingList = incomingMap[x.id] || [];
+      var incomingSum = incomingList.reduce(function (s, inc) { return s + inc.amount; }, 0);
+      var chainedPrincipal = baseAmt + incomingSum;
+      var extraIntNet = 0;
+      if (!ret.isExplicit && incomingList.length > 0 && payDate) {
+        var tDt = parseDateISO(payDate);
+        var tRate = Math.max(0, Number(x.rate) || 0) / 100;
+        var tTax = taxRateOf(normalizeTax(x.taxType));
+        if (tDt && tRate > 0) {
+          incomingList.forEach(function (inc) {
+            var sDt = parseDateISO(inc.date);
+            if (sDt && tDt > sDt) {
+              var remDays = Math.round((tDt.getTime() - sDt.getTime()) / 86400000);
+              extraIntNet += Math.round(inc.amount * tRate * (remDays / 365) * (1 - tTax));
+            }
+          });
+        }
+      }
+      var totalNodeNet = ret.net + extraIntNet;
+      var payout = chainedPrincipal + totalNodeNet;
+      var splits = parseMoveToSplits(x.moveTo, payout);
+
+      splits.forEach(function (sp) {
+        if (sp.isInstallment || !sp.amount || sp.amount <= 0) return;
+        var targetAcc = matchActiveAccountByLabel(sp.target, x.id);
+        if (!targetAcc) return;
+        var tDate = targetAcc.delayMaturity || targetAcc.firstMaturity || "9999-99-99";
+        if (payDate && tDate >= payDate) {
+          if (!incomingMap[targetAcc.id]) incomingMap[targetAcc.id] = [];
+          incomingMap[targetAcc.id].push({ fromName: title, date: payDate, amount: sp.amount });
+        }
+      });
+
+      var node = {
+        item: x,
+        title: title,
+        payDate: payDate,
+        baseAmt: baseAmt,
+        incomingList: incomingList,
+        incomingSum: incomingSum,
+        chainedPrincipal: chainedPrincipal,
+        netInt: totalNodeNet,
+        payout: payout,
+        splits: splits
+      };
+      byId[x.id] = node;
+      return node;
+    });
+    return { nodes: nodes, byId: byId };
+  }
+
   function renderSnowballOptimizer() {
     var card = document.getElementById("snowballCard");
     var kpis = document.getElementById("snowballKpis");
@@ -2232,10 +2565,8 @@
     var metaEl = document.getElementById("snowballMeta");
     if (!card || !kpis || !listEl || !taxNoteEl) return;
 
-    var active = state.items.filter(function (x) {
-      return !x.paused && !x.completed && (x.delayMaturity || x.firstMaturity || Number(x.amount) > 0);
-    });
-    if (active.length === 0) {
+    var sim = computeSnowballChain();
+    if (sim.nodes.length === 0) {
       card.classList.add("hidden");
       kpis.innerHTML = "";
       listEl.innerHTML = "";
@@ -2243,13 +2574,8 @@
       return;
     }
 
-    var chain = active.slice().sort(function (a, b) {
-      var da = a.delayMaturity || a.firstMaturity || "9999-99-99";
-      var db = b.delayMaturity || b.firstMaturity || "9999-99-99";
-      return da.localeCompare(db);
-    });
-
-    var totalPrincipal = 0;
+    var totalUniquePrincipal = 0;
+    var totalChainedMoves = 0;
     var totalNetInt = 0;
     var totalPayout = 0;
     var totalExcess = 0;
@@ -2258,51 +2584,58 @@
     var genTaxExtra = 0;
     var taxFreeExtra = 0;
 
-    var rowsHtml = chain.map(function (x) {
-      var title = formatAssetTitle(x) || "적금";
-      var amt = Math.max(0, Number(x.amount) || 0);
-      var ret = calcAnnualInterest(x);
-      var payout = amt + ret.net;
-      var payDate = x.delayMaturity || x.firstMaturity || "";
+    var rowsHtml = sim.nodes.map(function (n) {
+      var x = n.item;
       var kindTag = x.delayMaturity ? "지연만기" : (x.firstMaturity ? "최초만기" : "만기 미입력");
       var tax = normalizeTax(x.taxType);
 
-      totalPrincipal += amt;
-      totalNetInt += ret.net;
-      totalPayout += payout;
-      if (payDate && /^\d{4}/.test(payDate)) {
-        var yr = payDate.slice(0, 4);
-        yearPayout[yr] = (yearPayout[yr] || 0) + payout;
+      totalUniquePrincipal += n.baseAmt;
+      totalChainedMoves += n.incomingSum;
+      totalNetInt += n.netInt;
+      totalPayout += (n.baseAmt + n.netInt);
+      if (n.payDate && /^\d{4}/.test(n.payDate)) {
+        var yr = n.payDate.slice(0, 4);
+        yearPayout[yr] = (yearPayout[yr] || 0) + n.payout;
       }
 
-      var rateDec = Math.max(0, Number(x.rate) || 0) / 100;
-      var termM = Math.max(1, Number(x.termMonths) || 12);
-      var annualGross = amt * rateDec;
       if (tax === "일반과세") {
-        genTaxExtra += Math.round(annualGross * (0.154 - 0.014));
+        var preTax = n.netInt > 0 ? (n.netInt / (1 - 0.154)) : (n.baseAmt * ((Number(x.rate) || 0) / 100));
+        genTaxExtra += Math.round(preTax * (0.154 - 0.014));
       } else if (tax === "세금우대") {
-        taxFreeExtra += Math.round(annualGross * 0.014);
+        var preTax2 = n.netInt > 0 ? (n.netInt / (1 - 0.014)) : (n.baseAmt * ((Number(x.rate) || 0) / 100));
+        taxFreeExtra += Math.round(preTax2 * 0.014);
       }
 
-      var splits = parseMoveToSplits(x.moveTo, payout);
-      var splitSum = splits.reduce(function (s, sp) { return s + (Number(sp.amount) || 0); }, 0);
-      var arrowTxt = splits.length > 0
-        ? splits.map(function (sp) { return sp.target + (sp.amount > 0 ? (" " + fmtMan(sp.amount).replace(/ 원$/, "")) : ""); }).join(" + ")
+      var splitSum = n.splits.reduce(function (s, sp) { return s + (Number(sp.amount) || 0); }, 0);
+      var arrowTxt = n.splits.length > 0
+        ? n.splits.map(function (sp) {
+            var lbl = sp.target + (sp.amount > 0 ? (" " + fmtMan(sp.amount).replace(/ 원$/, "")) : "");
+            if (sp.isInstallment && sp.monthlyCap > 0 && sp.months > 0) {
+              lbl += " (월 " + fmtMan(sp.monthlyCap).replace(/ 원$/, "") + "×" + sp.months + "개월)";
+            }
+            return lbl;
+          }).join(" + ")
         : "배분 미지정 (세금우대·비과세 우선 배치)";
+
+      var chainBreakdown = "";
+      if (n.incomingSum > 0) {
+        var incTxt = n.incomingList.map(function (inc) { return inc.fromName + " " + fmtMan(inc.amount).replace(/ 원$/, ""); }).join(" + ");
+        chainBreakdown = '<div class="sb-arrow" style="color:#1E3A5F;">연계 반영: 기존 ' + fmtMan(n.baseAmt).replace(/ 원$/, "") + ' + ' + escapeHtml(incTxt) + ' + 이자 ' + fmtMan(n.netInt).replace(/ 원$/, "") + '</div>';
+      }
 
       var statusCls = "ok";
       var statusTxt = "전액 배분 완료";
-      if (splits.length === 0) {
+      if (n.splits.length === 0) {
         statusCls = "info";
-        statusTxt = "미배분 " + fmtMan(payout);
-        totalIdle += payout;
-      } else if (splitSum > payout && payout > 0) {
-        var over = splitSum - payout;
+        statusTxt = "미배분 " + fmtMan(n.payout);
+        totalIdle += n.payout;
+      } else if (splitSum > n.payout && n.payout > 0) {
+        var over = splitSum - n.payout;
         statusCls = "warn";
         statusTxt = "배분 초과 +" + fmtMan(over) + " (수령액 부족)";
         totalExcess += over;
-      } else if (payout > splitSum && splitSum > 0) {
-        var rem = payout - splitSum;
+      } else if (n.payout > splitSum && splitSum > 0) {
+        var rem = n.payout - splitSum;
         statusCls = "info";
         statusTxt = "여유 자금 " + fmtMan(rem);
         totalIdle += rem;
@@ -2311,11 +2644,12 @@
       return (
         '<div class="sb-row">' +
           '<div class="sb-left">' +
-            '<div class="sb-title"><span class="num" style="color:' + (x.delayMaturity ? "#1E3A5F" : "#B45309") + '; margin-right:6px;">' + escapeHtml(payDate || "-") + '</span>' + escapeHtml(title) + ' <span class="badge">' + kindTag + '</span></div>' +
+            '<div class="sb-title"><span class="num" style="color:' + (x.delayMaturity ? "#1E3A5F" : "#B45309") + '; margin-right:6px;">' + escapeHtml(n.payDate ? formatDateWithDow(n.payDate) : "-") + '</span>' + (isWeekendISO(n.payDate) ? '<span class="holiday-badge">휴일 · 다음 영업일 지급</span> ' : '') + escapeHtml(n.title) + ' <span class="badge">' + kindTag + '</span></div>' +
+            chainBreakdown +
             '<div class="sb-arrow">→ ' + escapeHtml(arrowTxt) + '</div>' +
           '</div>' +
           '<div class="sb-right">' +
-            '<div class="sb-amt num">수령 ' + fmtMan(payout) + '</div>' +
+            '<div class="sb-amt num">수령 ' + fmtMan(n.payout) + '</div>' +
             '<div class="sb-status num ' + statusCls + '">' + escapeHtml(statusTxt) + '</div>' +
           '</div>' +
         '</div>'
@@ -2327,18 +2661,118 @@
     if (metaEl) metaEl.textContent = yrSummary || "실제 만기일 기준 자금 이동 · 세후 이자 요약";
 
     kpis.innerHTML =
-      '<div class="snowball-kpi"><span class="snowball-kpi-lbl">예상 수령 합계</span><strong class="snowball-kpi-val num">' + fmtMan(totalPayout) + '</strong></div>' +
+      '<div class="snowball-kpi"><span class="snowball-kpi-lbl">예상 수령 합계 (중복 제외)</span><strong class="snowball-kpi-val num">' + fmtMan(totalPayout) + '</strong>' + (totalChainedMoves > 0 ? ('<span class="card-sub num" style="display:block;margin-top:2px;">연계 이동 ' + fmtMan(totalChainedMoves) + '</span>') : '') + '</div>' +
       '<div class="snowball-kpi"><span class="snowball-kpi-lbl">예상 세후 이자</span><strong class="snowball-kpi-val num" style="color:#0F766E;">+' + fmtMan(totalNetInt) + '</strong></div>' +
       '<div class="snowball-kpi"><span class="snowball-kpi-lbl">' + (totalExcess > 0 ? "배분 초과 점검" : "미배분 여유") + '</span><strong class="snowball-kpi-val num" style="color:' + (totalExcess > 0 ? "#B45309" : "#1E3A5F") + ';">' + (totalExcess > 0 ? ("+" + fmtMan(totalExcess) + " 부족") : fmtMan(totalIdle)) + '</strong></div>';
 
     listEl.innerHTML = rowsHtml;
 
     var taxMsgs = [];
-    if (genTaxExtra > 0) taxMsgs.push("일반과세(15.4%) 계좌를 세금우대(1.4%)로 전환 시 연 약 +" + fmtMan(genTaxExtra) + " 추가 수익 여지");
-    if (taxFreeExtra > 0) taxMsgs.push("비과세(0%) 한도 활용 시 세금우대 대비 연 약 +" + fmtMan(taxFreeExtra) + " 절세");
-    if (totalExcess > 0) taxMsgs.push("일부 계좌의 옮길 곳 합계가 예상 수령액을 초과합니다. 월 납입액·추가 자금 투입 계획을 점검하세요.");
+    if (genTaxExtra > 0) taxMsgs.push("일반과세(15.4%) 계좌를 세금우대(1.4%)로 전환 시 약 +" + fmtMan(genTaxExtra) + " 추가 수익 여지 (1인 3,000만 한도 내)");
+    if (taxFreeExtra > 0) taxMsgs.push("비과세(0%) 한도 활용 시 세금우대 대비 약 +" + fmtMan(taxFreeExtra) + " 절세");
+    if (totalExcess > 0) taxMsgs.push("일부 계좌의 옮길 곳 합계가 연계 수령액을 초과합니다. 월 납입액·추가 자금 투입 계획을 점검하세요.");
     if (totalIdle > 0 && totalExcess === 0) taxMsgs.push("여유 자금은 지역농협·축협·수협·신협·새마을금고·산림조합 세금우대 특판 신규 납입에 우선 배분하면 수익이 커집니다.");
     taxNoteEl.textContent = taxMsgs.join(" · ");
+
+    var guideEl = document.getElementById("nextAllocGuide");
+    if (guideEl) {
+      var nextNode = sim.nodes.find(function (n) { return n.payDate && n.payout > 0; });
+      if (!nextNode) {
+        guideEl.classList.add("hidden");
+        guideEl.innerHTML = "";
+      } else {
+        var nx = nextNode.item;
+        var ownerKey = String(nx.owner || "").trim() || "기본(미지정)";
+        var taxUsed = 0;
+        state.items.forEach(function (it) {
+          if (it.completed || it.paused) return;
+          if (normalizeTax(it.taxType) !== "세금우대") return;
+          var ok = String(it.owner || "").trim() || "기본(미지정)";
+          if (ok === ownerKey) taxUsed += Math.max(0, Number(it.amount) || 0);
+        });
+        var taxRemain = Math.max(0, 30000000 - taxUsed);
+        var instSplits = nextNode.splits.filter(function (sp) { return sp.isInstallment && sp.monthlyCap > 0; });
+        var lumpSplits = nextNode.splits.filter(function (sp) { return !sp.isInstallment && sp.amount > 0; });
+        var allocated = nextNode.splits.reduce(function (s, sp) { return s + (Number(sp.amount) || 0); }, 0);
+        var leftover = Math.max(0, nextNode.payout - allocated);
+
+        var step2Parts = [];
+        lumpSplits.forEach(function (sp) { step2Parts.push(escapeHtml(sp.target) + " " + fmtMan(sp.amount)); });
+        instSplits.forEach(function (sp) {
+          var rem = sp.amount % sp.monthlyCap;
+          var fullM = Math.floor(sp.amount / sp.monthlyCap);
+          var txt = escapeHtml(sp.target) + " 월 " + fmtMan(sp.monthlyCap).replace(/ 원$/, "") + " × " + fullM + "개월";
+          if (rem > 0) txt += " (잔액 " + fmtMan(rem) + ")";
+          step2Parts.push(txt);
+        });
+
+        var topDeal = null;
+        if (state.dealsMode === "live" && state.deals.length > 0) {
+          var cand = state.deals.filter(function (d) {
+            var term = Number(d.term_months) || 12;
+            return term >= 6 && !isDealRestricted(d) && isDealOnline(d);
+          }).map(function (d, idx) {
+            var rawIdx = state.deals.indexOf(d);
+            var br = Number(d.base_rate !== undefined && d.base_rate !== null ? d.base_rate : (d.rate || 0)) || 0;
+            return { d: d, key: "live:" + (rawIdx >= 0 ? rawIdx : idx), netRate: br * (1 - 0.154), baseRate: br, term: Number(d.term_months) || 12 };
+          }).sort(function (a, b) { return b.netRate - a.netRate; });
+          if (cand.length > 0) topDeal = cand[0];
+        }
+
+        var step3Html = "";
+        if (topDeal) {
+          var dName = formatAssetTitle(topDeal.d.institution || "", topDeal.d.product_name || topDeal.d.name || "") || "비대면 특판";
+          var basisAmt = leftover > 0 ? leftover : (Number(topDeal.d.max_limit) || 1000000);
+          var extraVsGen = Math.round(basisAmt * Math.max(0, topDeal.netRate - 2.5 * (1 - 0.154)) / 100 * (topDeal.term / 12));
+          step3Html =
+            '<div class="alloc-step">' +
+              '<span><strong>3. 남는 자금 → 비대면 특판:</strong> ' + escapeHtml(dName) + ' (연 ' + formatRate(topDeal.baseRate) + '% · ' + topDeal.term + '개월' + (extraVsGen > 0 ? ', 일반 예금 대비 세후 약 +' + fmtMan(extraVsGen) : '') + ')</span>' +
+              '<button type="button" class="btn btn-sm btn-primary" data-guide-prefill="' + escapeHtml(topDeal.key) + '">적용·계산해보기</button>' +
+            '</div>';
+        } else {
+          step3Html =
+            '<div class="alloc-step">' +
+              '<span><strong>3. 남는 자금:</strong> ' + (leftover > 0 ? fmtMan(leftover) + ' — ' : '') + '특판 탭에서 오늘 금리 비대면 상품을 비교해 보세요.</span>' +
+              '<button type="button" class="btn btn-sm" data-goto-tab="deals">특판 탭 이동</button>' +
+            '</div>';
+        }
+
+        var cmpAmt = nextNode.payout;
+        var opt1Rate = Number(nx.rate) || 4.5;
+        var opt1Net = Math.round(cmpAmt * (opt1Rate / 100) * (1 - taxRateOf(normalizeTax(nx.taxType))));
+        var opt6Deal = null, opt12Deal = null;
+        if (state.dealsMode === "live" && state.deals.length > 0) {
+          var onlineGen = state.deals.filter(function (d) { return !isDealRestricted(d) && isDealOnline(d); });
+          var c6 = onlineGen.filter(function (d) { var t = Number(d.term_months) || 0; return t >= 6 && t < 12; })
+            .sort(function (a, b) { return (Number(b.base_rate || b.rate || 0)) - (Number(a.base_rate || a.rate || 0)); });
+          var c12 = onlineGen.filter(function (d) { return (Number(d.term_months) || 0) >= 12; })
+            .sort(function (a, b) { return (Number(b.base_rate || b.rate || 0)) - (Number(a.base_rate || a.rate || 0)); });
+          if (c6.length > 0) opt6Deal = c6[0];
+          if (c12.length > 0) opt12Deal = c12[0];
+        }
+        var r6 = opt6Deal ? Number(opt6Deal.base_rate !== undefined && opt6Deal.base_rate !== null ? opt6Deal.base_rate : (opt6Deal.rate || 0)) : 0;
+        var r12 = opt12Deal ? Number(opt12Deal.base_rate !== undefined && opt12Deal.base_rate !== null ? opt12Deal.base_rate : (opt12Deal.rate || 0)) : 0;
+        var n6 = r6 > 0 ? Math.round(cmpAmt * (r6 / 100) * 0.5 * (1 - 0.154)) : 0;
+        var n12 = r12 > 0 ? Math.round(cmpAmt * (r12 / 100) * (1 - 0.154)) : 0;
+        var cmpHtml =
+          '<div class="compare-3">' +
+            '<div class="cmp-card best"><span class="cmp-title">① 기존 계좌 연계</span><span class="cmp-val num">세후 +' + fmtMan(opt1Net) + '</span><span class="cmp-sub">연 ' + formatRate(opt1Rate) + '% · 12개월 환산</span></div>' +
+            '<div class="cmp-card"><span class="cmp-title">② 6개월 비대면 특판</span><span class="cmp-val num">' + (r6 > 0 ? ('세후 +' + fmtMan(n6)) : '피드 대기') + '</span><span class="cmp-sub">' + (r6 > 0 ? ('연 ' + formatRate(r6) + '% · 6개월 묶임') : '특판 탭 확인') + '</span></div>' +
+            '<div class="cmp-card"><span class="cmp-title">③ 12개월 비대면 특판</span><span class="cmp-val num">' + (r12 > 0 ? ('세후 +' + fmtMan(n12)) : '피드 대기') + '</span><span class="cmp-sub">' + (r12 > 0 ? ('연 ' + formatRate(r12) + '% · 12개월 묶임') : '특판 탭 확인') + '</span></div>' +
+          '</div>';
+
+        guideEl.innerHTML =
+          '<div class="alloc-guide-title" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span>만기 자금 배분 추천 · ' + escapeHtml(nextNode.title) + ' (' + escapeHtml(formatDateWithDow(nextNode.payDate)) + ' · ' + fmtMan(nextNode.payout) + ')</span>' +
+            '<button type="button" class="btn btn-sm" id="copyFamilySummaryBtn">가족 공유 3줄 요약 복사</button>' +
+          '</div>' +
+          '<div class="alloc-step"><span><strong>1. 세금우대 남은 한도 (' + escapeHtml(ownerKey) + '):</strong> ' + (taxRemain > 0 ? fmtMan(taxRemain) + ' 남음 (1.4% 우선 활용)' : '한도 소진 (3,000만 사용 완료)') + '</span></div>' +
+          '<div class="alloc-step"><span><strong>2. 연계·분할 파킹:</strong> ' + (step2Parts.length > 0 ? step2Parts.join(' · ') : '지정된 연계 계좌 없음 (직접 배분 가능)') + '</span></div>' +
+          step3Html +
+          cmpHtml;
+        guideEl.classList.remove("hidden");
+      }
+    }
 
     card.classList.remove("hidden");
   }
@@ -2469,7 +2903,8 @@
       trendShift: 0.5,
       benchRate: 3.5,
       filterMin6m: true,
-      filterGeneralOnly: true
+      filterGeneralOnly: true,
+      filterOnlineOnly: true
     }
   };
 
@@ -2549,23 +2984,54 @@
     var parts = s.split(/[\/+\n,·]+/).map(function (x) { return x.trim(); }).filter(Boolean);
     var out = [];
     parts.forEach(function (part) {
-      var m = part.match(/^(.+?)\s+([0-9][0-9,.]*\s*(?:억|만)?(?:\s*[0-9,.]+\s*만)?\s*원?)$/);
+      var monthlyCap = 0;
+      var explicitMonths = 0;
+      var clean = part;
+      var mParen = clean.match(/\(\s*월\s*([0-9,.]+)\s*(만)?\s*(?:[×xX*]\s*([0-9]+)\s*개월?)?\s*\)/);
+      if (mParen) {
+        var mv = Number(mParen[1].replace(/,/g, "")) || 0;
+        monthlyCap = mv >= 10000 ? Math.round(mv) : Math.round(mv * 10000);
+        if (mParen[3]) explicitMonths = parseInt(mParen[3], 10) || 0;
+        clean = clean.replace(mParen[0], "").trim();
+      } else {
+        var mInline = clean.match(/월\s*([0-9,.]+)\s*(만)?\s*(?:[×xX*]\s*([0-9]+)\s*개월?)?/);
+        if (mInline && !/^[0-9]+\s*개월/.test(mInline[0])) {
+          var mv2 = Number(mInline[1].replace(/,/g, "")) || 0;
+          monthlyCap = mv2 >= 10000 ? Math.round(mv2) : Math.round(mv2 * 10000);
+          if (mInline[3]) explicitMonths = parseInt(mInline[3], 10) || 0;
+          clean = clean.replace(mInline[0], "").trim();
+        }
+      }
+
+      var target = clean;
+      var amt = 0;
+      var m = clean.match(/^(.+?)\s+([0-9][0-9,.]*\s*(?:억|만)?(?:\s*[0-9,.]+\s*만)?\s*원?)$/);
       if (m) {
-        var target = m[1].trim();
+        target = m[1].trim();
         var amtStr = m[2].replace(/,/g, "").replace(/원/g, "").trim();
-        var amt = 0;
         if (/억|만/.test(amtStr)) {
           amt = parseKrAmount(amtStr);
         } else {
           var n = Number(amtStr);
           if (isFinite(n) && n > 0) amt = n >= 10000 ? Math.round(n) : Math.round(n * 10000);
         }
-        if (target) {
-          out.push({ target: target, amount: amt });
-          return;
-        }
+      } else if (monthlyCap > 0 && explicitMonths > 0) {
+        amt = monthlyCap * explicitMonths;
+      } else if (parts.length === 1) {
+        amt = Number(defaultAmt) || 0;
       }
-      out.push({ target: part, amount: parts.length === 1 ? (Number(defaultAmt) || 0) : 0 });
+
+      if (monthlyCap <= 0 && /청년미래/.test(target)) {
+        monthlyCap = 500000;
+      }
+      var months = explicitMonths > 0 ? explicitMonths : (monthlyCap > 0 && amt > 0 ? Math.ceil(amt / monthlyCap) : 0);
+      out.push({
+        target: target || part,
+        amount: amt,
+        monthlyCap: monthlyCap,
+        months: months,
+        isInstallment: monthlyCap > 0
+      });
     });
     return out;
   }
@@ -2574,7 +3040,11 @@
     var splits = parseMoveToSplits(raw, 0);
     if (splits.length === 0) return "";
     return splits.map(function (sp) {
-      return sp.amount > 0 ? (sp.target + " " + fmtMan(sp.amount).replace(/ 원$/, "")) : sp.target;
+      var base = sp.amount > 0 ? (sp.target + " " + fmtMan(sp.amount).replace(/ 원$/, "")) : sp.target;
+      if (sp.isInstallment && sp.monthlyCap > 0 && sp.months > 0) {
+        return base + " (월 " + fmtMan(sp.monthlyCap).replace(/ 원$/, "") + "×" + sp.months + "개월)";
+      }
+      return base;
     }).join(" · ");
   }
 
@@ -2612,9 +3082,163 @@
     return formatKoreanKRW(n, false);
   }
 
+  function formatRate(r) {
+    var v = Number(r) || 0;
+    var r3 = Math.round(v * 1000) / 1000;
+    if (Math.abs(r3 * 100 - Math.round(r3 * 100)) > 0.001) {
+      return r3.toFixed(3).replace(/0$/, "");
+    }
+    return r3.toFixed(2);
+  }
+
+  function isValidDateYMD(y, m, d) {
+    if (!isFinite(y) || !isFinite(m) || !isFinite(d)) return false;
+    if (y < 1900 || y > 2199 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+    var dt = new Date(y, m - 1, d);
+    return dt.getFullYear() === y && (dt.getMonth() + 1) === m && dt.getDate() === d;
+  }
+
+  function isWeekendISO(iso) {
+    var d = parseDateISO(iso);
+    if (!d) return false;
+    var w = d.getDay();
+    return w === 0 || w === 6;
+  }
+
+
+  function calcPrepayTargetDate(joinIso, termMonths, mode) {
+    var jDt = parseDateISO(joinIso);
+    if (!jDt) return null;
+    var m = Math.max(2, Math.min(60, Math.round(Number(termMonths) || 12)));
+    var matDt = addMonths(jDt, m);
+    if (mode === "6_1_5" && m >= 12) {
+      var midDt = addMonths(jDt, 6);
+      var lastDt = addMonths(jDt, 11);
+      return {
+        modeLabel: "6-1-5 분할",
+        joinDate: fmtDateISO(jDt),
+        midDate: fmtDateISO(midDt),
+        targetDate: fmtDateISO(lastDt),
+        maturityDate: fmtDateISO(matDt),
+        note: "6회 선납 후 " + formatDateWithDow(fmtDateISO(midDt)) + " 1회 · " + formatDateWithDow(fmtDateISO(lastDt)) + " 잔여 5회 일괄 입금 (만기 " + formatDateWithDow(fmtDateISO(matDt)) + ")"
+      };
+    }
+    var targetDt = new Date(jDt.getTime() + Math.round((matDt.getTime() - jDt.getTime()) / 2));
+    var targetIso = fmtDateISO(targetDt);
+    var preDays = Math.round((targetDt.getTime() - jDt.getTime()) / 86400000);
+    var matDays = Math.round((matDt.getTime() - targetDt.getTime()) / 86400000);
+    return {
+      modeLabel: "첫달 1회차 → 막달 일괄",
+      joinDate: fmtDateISO(jDt),
+      midDate: "",
+      targetDate: targetIso,
+      maturityDate: fmtDateISO(matDt),
+      preDays: preDays,
+      delayDays: matDays,
+      note: "막달 일괄 입금 목표일: " + formatDateWithDow(targetIso) + " (선납 " + preDays + "일 ≈ 이연 " + matDays + "일 · 만기 " + formatDateWithDow(fmtDateISO(matDt)) + ")"
+    };
+  }
+
+  function generateIcsContent(items) {
+    function icsEsc(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+    function compact(iso) { return String(iso || "").replace(/-/g, "").slice(0, 8); }
+    var lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//MoneyMate//SeonnapIyeon//KO",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:선납이연 만기 일정"
+    ];
+    var nowStamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    var count = 0;
+    (items || []).forEach(function (x) {
+      if (x.paused || x.completed) return;
+      var title = formatAssetTitle(x) || "적금";
+      var dates = [];
+      if (x.firstMaturity && /^\d{4}-\d{2}-\d{2}$/.test(x.firstMaturity)) dates.push({ kind: x.delayMaturity ? "최초만기 확인" : "최초만기 해지", iso: x.firstMaturity });
+      if (x.delayMaturity && /^\d{4}-\d{2}-\d{2}$/.test(x.delayMaturity)) dates.push({ kind: "지연만기 해지", iso: x.delayMaturity });
+      dates.forEach(function (de, idx) {
+        count++;
+        var weekendNote = isWeekendISO(de.iso) ? " (휴일 · 다음 영업일 지급)" : "";
+        var desc = title + " " + de.kind + weekendNote + " / 원금 " + fmtMan(x.amount) + (x.moveTo ? (" / 옮길 곳: " + x.moveTo) : "");
+        var dStart = compact(de.iso);
+        var nextDay = new Date(parseDateISO(de.iso).getTime() + 86400000);
+        var dEnd = compact(fmtDateISO(nextDay));
+        lines.push("BEGIN:VEVENT");
+        lines.push("UID:" + icsEsc((x.id || "item") + "-" + idx + "@moneymate"));
+        lines.push("DTSTAMP:" + nowStamp);
+        lines.push("DTSTART;VALUE=DATE:" + dStart);
+        lines.push("DTEND;VALUE=DATE:" + dEnd);
+        lines.push("SUMMARY:" + icsEsc("[만기] " + title + " " + de.kind + weekendNote));
+        lines.push("DESCRIPTION:" + icsEsc(desc));
+        lines.push("BEGIN:VALARM");
+        lines.push("TRIGGER:-P7D");
+        lines.push("ACTION:DISPLAY");
+        lines.push("DESCRIPTION:" + icsEsc(title + " 만기 7일 전 확인"));
+        lines.push("END:VALARM");
+        lines.push("END:VEVENT");
+      });
+    });
+    lines.push("END:VCALENDAR");
+    return { ics: lines.join("\r\n") + "\r\n", count: count };
+  }
+
+  function buildFamilySummaryText(sim) {
+    if (!sim || !sim.nodes || sim.nodes.length === 0) return "";
+    var totalUniqueP = sim.nodes.reduce(function (s, n) { return s + n.baseAmt; }, 0);
+    var totalNet = sim.nodes.reduce(function (s, n) { return s + n.netInt; }, 0);
+    var nextN = sim.nodes.find(function (n) { return n.payDate; }) || sim.nodes[0];
+    var ownerMap = {};
+    state.items.forEach(function (it) {
+      if (it.paused || it.completed || normalizeTax(it.taxType) !== "세금우대") return;
+      var ok = String(it.owner || "").trim() || "기본";
+      ownerMap[ok] = (ownerMap[ok] || 0) + Math.max(0, Number(it.amount) || 0);
+    });
+    var oTxt = Object.keys(ownerMap).map(function (k) {
+      var rem = Math.max(0, 30000000 - ownerMap[k]);
+      return k + " 잔여 " + fmtMan(rem);
+    }).join(", ");
+    var line1 = "1) 현재 적금 원금 합계: " + fmtMan(totalUniqueP) + " (예상 세후 이자 +" + fmtMan(totalNet) + ")";
+    var line2 = "2) 다음 만기: " + nextN.title + " " + formatDateWithDow(nextN.payDate) + " · 수령 " + fmtMan(nextN.payout) + (nextN.item.moveTo ? (" → " + nextN.item.moveTo) : "");
+    var line3 = "3) 세금우대(3,000만) 남은 한도: " + (oTxt || "아직 세금우대 계좌 미등록");
+    return "[선납이연 장부 요약]\n" + line1 + "\n" + line2 + "\n" + line3;
+  }
+
+  function updatePrepayBox(prefix) {
+    var jEl = document.getElementById(prefix + "JoinDate");
+    var mEl = document.getElementById(prefix + "PrepayMode");
+    var oEl = document.getElementById(prefix + "PrepayOut");
+    if (!jEl || !mEl || !oEl) return;
+    var termEl = document.getElementById(prefix === "edit" ? "editTermMonths" : "promoMonths");
+    var term = termEl ? (Number(termEl.value) || 12) : 12;
+    var res = calcPrepayTargetDate(jEl.value, term, mEl.value);
+    if (!res) {
+      oEl.textContent = "가입일을 선택하면 선납일수≈이연일수를 맞추는 막달 납입일을 계산합니다.";
+      return;
+    }
+    oEl.textContent = res.note;
+  }
+
+  function formatDateWithDow(iso) {
+    if (!iso || iso.length < 10) return "-";
+    var d = parseDateISO(iso);
+    if (!d) return String(iso);
+    var dows = ["일", "월", "화", "수", "목", "금", "토"];
+    var y = d.getFullYear();
+    var m = ("0" + (d.getMonth() + 1)).slice(-2);
+    var day = ("0" + d.getDate()).slice(-2);
+    return y + "." + m + "." + day + " (" + dows[d.getDay()] + ")";
+  }
+
   function fmtShortDate(iso) {
     if (!iso || iso.length < 10) return "-";
-    return iso.slice(2, 4) + "." + iso.slice(5, 7) + "." + iso.slice(8, 10);
+    var d = parseDateISO(iso);
+    if (!d) return iso;
+    var dows = ["일", "월", "화", "수", "목", "금", "토"];
+    var m = ("0" + (d.getMonth() + 1)).slice(-2);
+    var day = ("0" + d.getDate()).slice(-2);
+    return String(d.getFullYear()).slice(2) + "." + m + "." + day + " (" + dows[d.getDay()] + ")";
   }
 
   function parseDateISO(iso) {
@@ -2671,9 +3295,16 @@
       var perM = manualFirst > 0 ? manualFirst : Math.round(total / months);
       return { total: total, first: perM, last: perM, months: months, text: "매달 " + fmtMan(perM) + " × " + months + "개월" };
     }
-    var first = (manualFirst > 0 && manualFirst < total)
-      ? manualFirst
-      : Math.min(total, Math.max(10000, Math.round((total / months) / 10000) * 10000));
+    if (manualFirst <= 0) {
+      return {
+        total: total,
+        first: 0,
+        last: total,
+        months: months,
+        text: "누계 " + fmtMan(total) + " · 월 한도 미입력"
+      };
+    }
+    var first = Math.min(total, manualFirst);
     var last = Math.max(0, total - first);
     return {
       total: total,
@@ -2688,16 +3319,17 @@
     var amt = Math.max(0, Number(item.amount) || 0);
     if (item.expectedInterest !== undefined && item.expectedInterest !== null && Number(item.expectedInterest) > 0) {
       var ei = Math.round(Number(item.expectedInterest));
-      return { gross: ei, net: ei };
+      return { gross: ei, net: ei, isExplicit: true };
     }
     if (item.maturityTotal !== undefined && item.maturityTotal !== null && Number(item.maturityTotal) > amt && amt > 0) {
       var diff = Math.round(Number(item.maturityTotal) - amt);
-      return { gross: diff, net: diff };
+      return { gross: diff, net: diff, isExplicit: true };
     }
     var rate = Math.max(0, Number(item.rate) || 0) / 100;
-    var gross = amt * rate;
+    var months = Math.max(1, Number(item.termMonths) || 12);
+    var gross = amt * rate * (months / 12);
     var tax = taxRateOf(normalizeTax(item.taxType));
-    return { gross: gross, net: Math.round(gross * (1 - tax)) };
+    return { gross: gross, net: Math.round(gross * (1 - tax)), isExplicit: false };
   }
 
   function calcTotalPrincipal() {
@@ -2717,12 +3349,29 @@
     return { hasData: true, avg: wSum / wTot };
   }
 
-  function showToast(msg) {
+  var _lastUndoFn = null;
+  function showToast(msg, undoFn) {
     var el = document.getElementById("toast");
-    el.textContent = msg;
+    _lastUndoFn = typeof undoFn === "function" ? undoFn : null;
+    if (_lastUndoFn) {
+      el.innerHTML = escapeHtml(msg) + '<button type="button" class="toast-undo-btn" id="toastUndoBtn">실행 취소</button>';
+      var ub = document.getElementById("toastUndoBtn");
+      if (ub) ub.addEventListener("click", function () {
+        var fn = _lastUndoFn;
+        _lastUndoFn = null;
+        el.classList.remove("show");
+        clearTimeout(showToast._t);
+        if (fn) fn();
+      });
+    } else {
+      el.textContent = msg;
+    }
     el.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+    showToast._t = setTimeout(function () {
+      _lastUndoFn = null;
+      el.classList.remove("show");
+    }, _lastUndoFn ? 5000 : 2200);
   }
 
   function switchTab(name) {
@@ -2771,8 +3420,9 @@
     var srcDate = parseDateISO(srcIso);
     if (!srcDate) return null;
     var dest = findLinkedTarget(item);
-    if (!dest || !dest.firstMaturity) return null;
-    var destDate = parseDateISO(dest.firstMaturity);
+    var destIso = dest ? (dest.delayMaturity || dest.firstMaturity) : "";
+    if (!dest || !destIso) return null;
+    var destDate = parseDateISO(destIso);
     if (!destDate) return null;
     if (dest.scheduleType !== "monthly") {
       destDate = addMonths(destDate, -1);
@@ -2816,13 +3466,47 @@
     var hiEl = document.getElementById("headerNetInt");
     if (hiEl) hiEl.textContent = totalNetInt > 0 ? ("예상 세후 이자 +" + fmtMan(totalNetInt)) : "";
 
+    var ownerTaxMap = {};
+    activeItems.forEach(function (x) {
+      if (x.paused) return;
+      if (normalizeTax(x.taxType) !== "세금우대") return;
+      var ok = String(x.owner || "").trim() || "기본";
+      ownerTaxMap[ok] = (ownerTaxMap[ok] || 0) + Math.max(0, Number(x.amount) || 0);
+    });
+    var overOwners = Object.keys(ownerTaxMap).filter(function (k) { return ownerTaxMap[k] > 30000000; });
+
     var gEl = document.getElementById("taxGuardrail");
+    var warns = [];
     if (annualGeneralGross >= 16000000) {
-      gEl.innerHTML = "<strong>금융소득종합과세 주의</strong> · 연간 일반과세 예상 이자 약 " + fmtMan(annualGeneralGross) + " (세금우대·비과세 우선)";
+      warns.push("<strong>금융소득종합과세 주의</strong> · 연간 일반과세 예상 이자 약 " + fmtMan(annualGeneralGross) + " (세금우대·비과세 우선)");
+    }
+    if (overOwners.length > 0) {
+      warns.push("<strong>세금우대 한도 초과</strong> · " + overOwners.map(function (k) { return escapeHtml(k) + " " + fmtMan(ownerTaxMap[k]) + " (초과 " + fmtMan(ownerTaxMap[k] - 30000000) + ")"; }).join(", "));
+    }
+    if (warns.length > 0) {
+      gEl.innerHTML = warns.join("<br>");
       gEl.classList.remove("hidden");
     } else {
       gEl.innerHTML = "";
       gEl.classList.add("hidden");
+    }
+
+    var oStrip = document.getElementById("ownerLimitStrip");
+    if (oStrip) {
+      var oKeys = Object.keys(ownerTaxMap);
+      if (oKeys.length > 0) {
+        oStrip.innerHTML = oKeys.map(function (k) {
+          var used = ownerTaxMap[k];
+          var rem = 30000000 - used;
+          var cls = rem < 0 ? "owner-pill warn" : "owner-pill";
+          var msg = rem >= 0 ? ("남은 한도 " + fmtMan(rem)) : ("초과 +" + fmtMan(-rem));
+          return '<span class="' + cls + ' num">세금우대(' + escapeHtml(k) + ') ' + fmtMan(used) + ' / 3,000만 · ' + msg + '</span>';
+        }).join("");
+        oStrip.classList.remove("hidden");
+      } else {
+        oStrip.innerHTML = "";
+        oStrip.classList.add("hidden");
+      }
     }
 
     var years = Object.keys(yearMap).sort();
@@ -2834,8 +3518,8 @@
         return (
           '<div class="year-box">' +
             '<div class="year-box-top"><span>' + escapeHtml(yr) + '년 만기</span><span>' + y.count + '건</span></div>' +
-            '<div class="year-box-amt">' + fmtWon(y.p + y.net) + '</div>' +
-            '<div class="year-box-sub">원금 ' + fmtMan(y.p) + ' · 이자 ' + fmtMan(y.net) + '</div>' +
+            '<div class="year-box-amt">' + fmtMan(y.p + y.net) + '</div>' +
+            '<div class="year-box-sub">현재 원금 ' + fmtMan(y.p) + ' · 이자 ' + fmtMan(y.net) + '</div>' +
           '</div>'
         );
       }).join("");
@@ -2847,6 +3531,8 @@
     renderMaturityChart();
     renderSnowballOptimizer();
 
+    var clrBtn = document.getElementById("clearAllBtn");
+    if (clrBtn) clrBtn.classList.toggle("hidden", state.items.length === 0);
     var pausedCnt = activeItems.filter(function (x) { return x.paused; }).length;
     document.getElementById("ledgerMeta").textContent = (activeItems.length - pausedCnt) + "건 진행" + (pausedCnt > 0 ? " · " + pausedCnt + "건 보류" : "") + " · 세후 만기예상액 기준";
     var emptyEl = document.getElementById("ledgerEmpty");
@@ -2880,15 +3566,15 @@
         return (
           '<tr class="clickable' + (x.paused ? " is-paused" : "") + '" data-id="' + escapeHtml(x.id) + '">' +
             '<td>' +
-              '<div class="prod-name">' + escapeHtml(x.name) + (x.paused ? ' <span class="badge">보류</span>' : '') + '</div>' +
+              '<div class="prod-name">' + escapeHtml(x.name) + (x.owner ? ' <span class="owner-tag">' + escapeHtml(x.owner) + '</span>' : '') + (x.paused ? ' <span class="badge">보류</span>' : '') + '</div>' +
               '<div class="prod-sub">' + escapeHtml(x.scheduleType === "monthly" ? scheduleText(x) : (calcOptimalSplit(x).text || scheduleText(x))) + '</div>' +
             '</td>' +
             '<td class="num">' +
-              '<div>연 ' + (Number(x.rate) || 0).toFixed(2) + '%</div>' +
+              '<div>연 ' + formatRate(x.rate) + '%</div>' +
               '<div class="prod-sub">' + escapeHtml(normalizeTax(x.taxType)) + '</div>' +
             '</td>' +
-            '<td class="' + (x.firstMaturity ? "cell-first num" : "num") + '">' + fmtShortDate(x.firstMaturity) + '</td>' +
-            '<td class="' + (x.delayMaturity ? "cell-delay num" : "num") + '">' + fmtShortDate(x.delayMaturity) + '</td>' +
+            '<td class="' + (x.firstMaturity ? "cell-first num" : "num") + '">' + fmtShortDate(x.firstMaturity) + (isWeekendISO(x.firstMaturity) ? '<br><span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + '</td>' +
+            '<td class="' + (x.delayMaturity ? "cell-delay num" : "num") + '">' + fmtShortDate(x.delayMaturity) + (isWeekendISO(x.delayMaturity) ? '<br><span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + '</td>' +
             '<td class="num">' + fmtMan(x.amount) + '</td>' +
             '<td class="num">' +
               '<strong>' + fmtMan(matAmt) + '</strong>' +
@@ -2924,17 +3610,19 @@
     var groups = {};
     function pushStep(date, kind, id, text, amt) {
       if (!date) return;
-      if (!groups[date]) groups[date] = { kind: kind, steps: [], rollId: "" };
+      if (!groups[date]) groups[date] = { kind: kind, steps: [], rollItems: [] };
       if (kind === "delay" && groups[date].kind !== "delay") groups[date].kind = "delay";
       else if (kind === "first" && groups[date].kind === "deposit") groups[date].kind = "first";
       groups[date].steps.push({ id: id, text: text, amt: amt || 0 });
     }
 
+    var sim = computeSnowballChain();
     state.items.forEach(function (x) {
       if (x.paused || x.completed) return;
       var title = formatAssetTitle(x) || "적금";
       var ret = calcAnnualInterest(x);
-      var matAmt = (Number(x.amount) || 0) + ret.net;
+      var node = sim.byId[x.id];
+      var matAmt = node ? node.payout : ((Number(x.amount) || 0) + ret.net);
       var isPaid = !!x.fullyPaid;
       var moveSplits = parseMoveToSplits(x.moveTo, matAmt);
 
@@ -2948,18 +3636,24 @@
           pushStep(x.firstMaturity, "first", x.id + ":fchk", title + " 최초만기 확인 (지연만기 대기)", matAmt);
         } else {
           pushStep(x.firstMaturity, "first", x.id + ":fclose", title + " 해지", matAmt);
-          groups[x.firstMaturity].rollId = x.id;
+          if (!groups[x.firstMaturity].rollItems.some(function (r) { return r.id === x.id; })) groups[x.firstMaturity].rollItems.push({ id: x.id, label: title });
           moveSplits.forEach(function (sp, si) {
-            pushStep(x.firstMaturity, "first", x.id + ":fmove:" + si, sp.target + " 입금", sp.amount);
+            var mvLabel = (sp.isInstallment && sp.monthlyCap > 0 && sp.months > 0)
+              ? (sp.target + " 파킹 보관 (월 " + fmtMan(sp.monthlyCap).replace(/ 원$/, "") + " × " + sp.months + "개월)")
+              : (sp.target + " 입금");
+            pushStep(x.firstMaturity, "first", x.id + ":fmove:" + si, mvLabel, sp.amount);
           });
         }
       }
 
       if (x.delayMaturity) {
         pushStep(x.delayMaturity, "delay", x.id + ":dclose", title + " 지연만기 해지", matAmt);
-        groups[x.delayMaturity].rollId = x.id;
+        if (!groups[x.delayMaturity].rollItems.some(function (r) { return r.id === x.id; })) groups[x.delayMaturity].rollItems.push({ id: x.id, label: title });
         moveSplits.forEach(function (sp, si) {
-          pushStep(x.delayMaturity, "delay", x.id + ":dmove:" + si, sp.target + " 입금", sp.amount);
+          var mvLabel = (sp.isInstallment && sp.monthlyCap > 0 && sp.months > 0)
+            ? (sp.target + " 파킹 보관 (월 " + fmtMan(sp.monthlyCap).replace(/ 원$/, "") + " × " + sp.months + "개월)")
+            : (sp.target + " 입금");
+          pushStep(x.delayMaturity, "delay", x.id + ":dmove:" + si, mvLabel, sp.amount);
         });
       }
     });
@@ -2999,7 +3693,7 @@
       }).join("");
       activeCards.push(
         '<div class="date-group">' +
-          '<div class="date-group-head ' + cls + '"><span class="num">' + escapeHtml(dt) + ' 할 일</span><span style="display:flex;align-items:center;gap:6px;">' + tag + (g.rollId ? (' <button type="button" class="btn btn-sm" data-roll-id="' + escapeHtml(g.rollId) + '">만기 처리</button>') : "") + '</span></div>' +
+          '<div class="date-group-head ' + cls + '"><span class="num">' + escapeHtml(formatDateWithDow(dt)) + ' 할 일' + (isWeekendISO(dt) ? ' <span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + '</span><span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' + tag + (g.rollItems || []).map(function (ri) { return ' <button type="button" class="btn btn-sm" data-roll-id="' + escapeHtml(ri.id) + '">' + escapeHtml(g.rollItems.length > 1 ? (ri.label + ' 만기 처리') : '만기 처리') + '</button>'; }).join("") + '</span></div>' +
           rows +
         '</div>'
       );
@@ -3145,7 +3839,7 @@
         : "30회전 초과";
     }
 
-    document.getElementById("goalNeedPrincipal").textContent = avgMonthlyPace > 0 ? (fmtMan(avgMonthlyPace) + "/월") : "0원/월";
+    document.getElementById("goalNeedPrincipal").textContent = inflowEvents.length === 1 && totalInflow > 0 ? ("일시 유입 " + fmtMan(totalInflow)) : (avgMonthlyPace > 0 ? (fmtMan(avgMonthlyPace) + "/월") : "0원/월");
     document.getElementById("goalNeedInterest").textContent = fmtMan(totalNetInt);
     document.getElementById("goalCycleBody").innerHTML = rows.length > 0
       ? rows.join("")
@@ -3159,11 +3853,18 @@
     var m = Math.max(1, Number(months) || 12);
     if (m < 12) {
       var rem = 12 - m;
-      var needed = Math.max(0, ((1 + b) / (1 + r * (m / 12)) - 1) * (12 / rem) * 100);
+      var shortFactor = (m * (m + 1)) / 24;
+      var target12Factor = (12 * 13) / 24;
+      var remFactor = target12Factor - shortFactor;
+      var needed = Math.max(0, ((b * target12Factor - r * shortFactor) / Math.max(0.1, remFactor)) * 100);
       return "손익분기 금리 · 만기(" + m + "개월) 후 재예치 금리가 연 " + needed.toFixed(2) + "% 이상이어야 12개월(연 " + benchRatePct.toFixed(2) + "%)보다 이득이에요.";
     }
-    var neededLong = Math.max(0, ((1 + r) / (1 + b * 0.5) - 1) * 2 * 100);
-    return "손익분기 금리 · 6개월 단기(연 " + benchRatePct.toFixed(2) + "%)로 가려면 만기 후 재예치 금리가 연 " + neededLong.toFixed(2) + "% 이상이어야 12개월보다 이득이에요.";
+    var half = Math.max(1, Math.min(6, Math.floor(m / 2)));
+    var totalFactor = (m * (m + 1)) / 24;
+    var firstFactor = (half * (half + 1)) / 24;
+    var restFactor = Math.max(0.1, totalFactor - firstFactor);
+    var neededLong = Math.max(0, ((r * totalFactor - b * firstFactor) / restFactor) * 100);
+    return "손익분기 금리 · " + half + "개월 단기(연 " + benchRatePct.toFixed(2) + "%)로 가려면 만기 후 재예치 금리가 연 " + neededLong.toFixed(2) + "% 이상이어야 " + m + "개월보다 이득이에요.";
   }
 
   var RESTRICTED_RE = /아이|키즈|어린이|아기|청년|군인|장병|국군|임산부|다자녀|신혼|출산|시니어|기초생활|장애인|한부모|외국인|유학생|우대대상|행복|희망|내일채움|도약/;
@@ -3207,6 +3908,7 @@
     }
 
     var annualGeneralGross = state.items.reduce(function (s, x) {
+      if (x.paused || x.completed) return s;
       return normalizeTax(x.taxType) === "일반과세" ? s + calcAnnualInterest(x).gross : s;
     }, 0) + (taxType === "일반과세" ? regularGross : 0);
 
@@ -3222,19 +3924,19 @@
 
     var score = 60 + diff * 18 + taxBonus + trendAdj;
     if (trendMode === "down" && months >= 12 && diff >= 0) {
-      return { level: "good", badge: "추천", score: Math.max(85, score), headline: "하락장 장기 고정에 유리해요", reason: benchLabel + "(" + bench.toFixed(1) + "%) 대비 +" + diff.toFixed(1) + "%p · " + trendNote, beText: beText, regularNet: regularNet };
+      return { level: "good", badge: "추천", score: Math.max(85, score), headline: "하락장 장기 고정에 유리해요", reason: benchLabel + "(" + bench.toFixed(2) + "%) 대비 +" + diff.toFixed(2) + "%p · " + trendNote, beText: beText, regularNet: regularNet };
     }
     if (trendMode === "up" && months <= 6 && diff >= -shift) {
       return { level: "good", badge: "추천", score: Math.max(82, score), headline: "상승장 단기 갈아타기에 유리해요", reason: trendNote + " 세후 이자 약 " + fmtWon(regularNet) + ".", beText: beText, regularNet: regularNet };
     }
     if (trendMode === "up" && months >= 12 && diff < shift) {
-      return { level: "caution", badge: "비추천", score: Math.min(35, score), headline: "상승 예상 대비 묶임 기간이 길어요", reason: benchLabel + "(" + bench.toFixed(1) + "%) + 예상 상승(" + shift.toFixed(1) + "%p)에 못 미칩니다.", beText: beText, regularNet: regularNet };
+      return { level: "caution", badge: "비추천", score: Math.min(35, score), headline: "상승 예상 대비 묶임 기간이 길어요", reason: benchLabel + "(" + bench.toFixed(2) + "%) + 예상 상승(" + shift.toFixed(1) + "%p)에 못 미칩니다.", beText: beText, regularNet: regularNet };
     }
     if (diff >= 0.5 || ((taxType === "세금우대" || taxType === "비과세") && ratePct >= 5.0 && !(trendMode === "down" && months <= 6))) {
-      return { level: "good", badge: "추천", score: Math.max(80, score), headline: benchLabel + "보다 유리합니다", reason: benchLabel + "(" + bench.toFixed(1) + "%) 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(1) + "%p · 세후 약 " + fmtWon(regularNet) + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
+      return { level: "good", badge: "추천", score: Math.max(80, score), headline: benchLabel + "보다 유리합니다", reason: benchLabel + "(" + bench.toFixed(2) + "%) 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(2) + "%p · 세후 약 " + fmtWon(regularNet) + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
     }
     if (diff < -0.5 || (trendMode === "down" && months <= 6 && diff < 0.5)) {
-      return { level: "caution", badge: "비추천", score: Math.min(35, score), headline: trendMode === "down" && months <= 6 ? "하락장 단기 재예치가 불리합니다" : benchLabel + "보다 낮습니다", reason: benchLabel + "(" + bench.toFixed(1) + "%) 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(1) + "%p" + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
+      return { level: "caution", badge: "비추천", score: Math.min(35, score), headline: trendMode === "down" && months <= 6 ? "하락장 단기 재예치가 불리합니다" : benchLabel + "보다 낮습니다", reason: benchLabel + "(" + bench.toFixed(2) + "%) 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(2) + "%p" + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
     }
     return { level: "fair", badge: "보통", score: score, headline: benchLabel + "과 비슷한 수준입니다", reason: "세후 이자 약 " + fmtWon(regularNet) + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
   }
@@ -3252,7 +3954,7 @@
     if (ruleEl) {
       if (mode === "down") ruleEl.textContent = "판정 기준: 만기 후 금리 하락 가정 → 12개월 이상 장기 확정에 가점";
       else if (mode === "up") ruleEl.textContent = "판정 기준: 만기 후 금리 상승 가정 → 6개월 단기 회전에 가점 (장기는 변동폭 이상 우대)";
-      else ruleEl.textContent = "판정 기준: 추세 반영 없음 → 세후 금리와 기준 금리만 단순 비교";
+      else ruleEl.textContent = "(참고용) 금리 변동 가정 및 파킹·보유 평균 대비 비교 기준 · 추세 반영 없음";
     }
   }
 
@@ -3288,11 +3990,21 @@
       });
   }
 
+  function isDealOnline(d) {
+    if (!d) return false;
+    var jw = String(d.join_way || d.channel || "").trim();
+    if (!jw) return false;
+    if (/인터넷|스마트폰|비대면|모바일|온라인/.test(jw)) return true;
+    return false;
+  }
+
   function renderDealFilterChips() {
     var c6 = document.getElementById("chipMin6m");
     var cg = document.getElementById("chipGeneralOnly");
+    var co = document.getElementById("chipOnlineOnly");
     if (c6) c6.classList.toggle("active", state.prefs.filterMin6m !== false);
     if (cg) cg.classList.toggle("active", state.prefs.filterGeneralOnly !== false);
+    if (co) co.classList.toggle("active", state.prefs.filterOnlineOnly !== false);
   }
 
   function upsertSavedDeal(entry) {
@@ -3371,6 +4083,7 @@
 
     var min6 = state.prefs.filterMin6m !== false;
     var genOnly = state.prefs.filterGeneralOnly !== false;
+    var onlineOnly = state.prefs.filterOnlineOnly !== false;
     var scored = [];
     var savedCount = 0;
 
@@ -3409,11 +4122,12 @@
 
     if (state.dealsMode === "live" && state.deals.length > 0) {
       state.deals.forEach(function (d, idx) {
-        var name = [d.institution || "", d.product_name || d.name || ""].filter(Boolean).join(" ").trim() || "특판 상품";
+        var name = formatAssetTitle(d.institution || "", d.product_name || d.name || "") || "특판 상품";
         var term = Math.max(1, Number(d.term_months || d.months) || 12);
         var restricted = isDealRestricted(d);
         if (min6 && term < 6) return;
         if (genOnly && restricted) return;
+        if (onlineOnly && !isDealOnline(d)) return;
 
         var hasBase = d.base_rate !== undefined && d.base_rate !== null && d.base_rate !== "";
         var baseRate = hasBase ? Number(d.base_rate) : (d.rate !== undefined && d.rate !== null ? Number(d.rate) : Number(d.pref_rate || d.max_rate || 0));
@@ -3556,6 +4270,11 @@
       listEl.innerHTML = '<div class="feed-note">오프라인 모드입니다 · 아래에서 특판 금리를 직접 입력해 비교하세요.</div>';
       return;
     }
+    if (state.dealsMode === "empty") {
+      stEl.textContent = "특판 0건";
+      listEl.innerHTML = '<div class="feed-note">현재 등록된 특판 데이터가 없습니다 · 아래에서 직접 입력해 비교하세요.</div>';
+      return;
+    }
     if (state.dealsMode === "unavailable") {
       stEl.textContent = "피드 대기";
       listEl.innerHTML = '<div class="feed-note">금리 정보를 불러오지 못했습니다 · 아래에서 직접 입력해 비교하세요.</div>';
@@ -3578,11 +4297,10 @@
     var bEl = document.getElementById("verdictBadge");
     bEl.className = "badge " + (ev.level === "good" ? "badge-good" : (ev.level === "caution" ? "badge-caution" : ""));
     bEl.textContent = ev.badge;
-    document.getElementById("verdictHeadline").textContent = ev.headline;
-    document.getElementById("verdictReason").textContent = ev.reason;
-    document.getElementById("verdictBreakEven").textContent = ev.beText;
-
     var pTotal = monthly * months;
+    document.getElementById("verdictHeadline").textContent = "세후 이자 +" + fmtWon(ev.regularNet) + " · 실수령 " + fmtWon(pTotal + ev.regularNet);
+    document.getElementById("verdictReason").textContent = "(기준금리 참고) " + ev.headline + (ev.reason ? " — " + ev.reason : "");
+    document.getElementById("verdictBreakEven").textContent = ev.beText;
     var pCustomPanel = document.getElementById("promoCustomPanel");
     if (pCustomPanel) pCustomPanel.hidden = (sched !== "custom");
     if (sched === "custom") renderCustomPropBar("promo");
@@ -3608,6 +4326,7 @@
     document.getElementById("itemModalTitle").textContent = isNew ? "적금 추가" : "적금 수정";
     document.getElementById("editId").value = isNew ? "" : item.id;
     document.getElementById("editName").value = isNew ? "" : item.name;
+    var ownEl = document.getElementById("editOwner"); if (ownEl) ownEl.value = item ? (item.owner || "") : "";
     document.getElementById("editAmount").value = isNew ? 10000000 : (item.amount || 0);
     document.getElementById("editRate").value = isNew ? 5.0 : (item.rate || 0);
     document.getElementById("editFirstMat").value = isNew ? "" : (item.firstMaturity || "");
@@ -3751,24 +4470,38 @@
   function parseKrAmount(s) {
     var v = String(s || "").replace(/,/g, "").replace(/\s+/g, "");
     if (!v) return 0;
+    if (/^-/.test(v)) return 0;
+    var total = 0;
+    var matchedUnit = false;
     var eok = v.match(/([\d.]+)억/);
+    if (eok) { total += parseFloat(eok[1]) * 100000000; matchedUnit = true; v = v.slice(v.indexOf("억") + 1); }
+    var cheonMan = v.match(/([\d.]+)천만/);
+    if (cheonMan) { total += parseFloat(cheonMan[1]) * 10000000; matchedUnit = true; v = v.replace(cheonMan[0], ""); }
     var man = v.match(/([\d.]+)만/);
-    if (eok || man) {
-      return Math.round((eok ? parseFloat(eok[1]) * 100000000 : 0) + (man ? parseFloat(man[1]) * 10000 : 0));
-    }
+    if (man) { total += parseFloat(man[1]) * 10000; matchedUnit = true; v = v.slice(v.indexOf("만") + 1); }
+    var cheon = v.match(/([\d.]+)천/);
+    if (cheon) { total += parseFloat(cheon[1]) * 1000; matchedUnit = true; }
+    if (matchedUnit) return Math.max(0, Math.round(total));
     var n = Number(v.replace(/[^0-9.-]/g, ""));
-    return isNaN(n) ? 0 : Math.max(0, Math.round(n));
+    return (isNaN(n) || n < 0) ? 0 : Math.round(n);
   }
 
   function parseKrDate(s) {
     var v = String(s || "").trim();
     if (!v) return "";
+    var y, mo, d;
     var m8 = v.match(/^(\d{4})(\d{2})(\d{2})$/);
-    if (m8) return m8[1] + "-" + m8[2] + "-" + m8[3];
-    var m = v.match(/(\d{2,4})[.\-\/\s년]+(\d{1,2})[.\-\/\s월]+(\d{1,2})/);
-    if (!m) return "";
-    var y = m[1].length === 2 ? "20" + m[1] : m[1];
-    return y + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[3]).slice(-2);
+    if (m8) {
+      y = parseInt(m8[1], 10); mo = parseInt(m8[2], 10); d = parseInt(m8[3], 10);
+    } else {
+      var m = v.match(/(\d{2,4})[.\-\/\s년]+(\d{1,2})[.\-\/\s월]+(\d{1,2})/);
+      if (!m) return "";
+      y = parseInt(m[1].length === 2 ? "20" + m[1] : m[1], 10);
+      mo = parseInt(m[2], 10);
+      d = parseInt(m[3], 10);
+    }
+    if (!isValidDateYMD(y, mo, d)) return "";
+    return y + "-" + ("0" + mo).slice(-2) + "-" + ("0" + d).slice(-2);
   }
 
   function parseColAmount(raw, headerRow, colIdx) {
@@ -3806,8 +4539,9 @@
       var display = formatAssetTitle(instRaw, nameRaw);
       if (!display && !amtRaw) continue;
       if (!display) display = "적금 " + (out.length + 1);
-      var rateNum = Number(String(rateRaw).replace(/[^0-9.]/g, "")) || 0;
-      if (rateNum > 0 && rateNum < 0.25 && String(rateRaw).indexOf("%") === -1) rateNum = Math.round(rateNum * 10000) / 100;
+      var rateClean = String(rateRaw || "").trim();
+      var rateNum = Number(rateClean.replace(/[^0-9.-]/g, ""));
+      if (!isFinite(rateNum) || rateNum < 0) rateNum = 0;
 
       var termNum = parseInt(String(termRaw).replace(/[^0-9]/g, ""), 10);
       var termMonths = (isFinite(termNum) && termNum >= 1 && termNum <= 120) ? termNum : 12;
@@ -4010,7 +4744,7 @@
       var dest = state.items.find(function (x) { return x.id === destId && !x.completed; });
       if (dest) {
         dest.amount = (Number(dest.amount) || 0) + actual;
-        item.moveTo = dest.name + " 막달 납입";
+        item.rolledTo = dest.name;
         saveState();
         closeRolloverModal();
         renderAll();
@@ -4057,11 +4791,20 @@
 
     document.getElementById("clearAllBtn").addEventListener("click", function () {
       if (state.items.length === 0) return;
+      if (!confirm("등록된 적금 " + state.items.length + "건을 모두 비울까요?\n(5초 내 실행 취소 가능)")) return;
+      var prevItems = state.items.slice();
+      var prevChecks = Object.assign({}, state.checks);
       state.items = [];
       state.checks = {};
       saveState();
       renderAll();
-      showToast("장부를 비웠습니다.");
+      showToast("장부 " + prevItems.length + "건을 비웠습니다.", function () {
+        state.items = prevItems;
+        state.checks = prevChecks;
+        saveState();
+        renderAll();
+        showToast("복원했습니다.");
+      });
     });
 
     document.getElementById("ledgerBody").addEventListener("click", function (e) {
@@ -4080,9 +4823,11 @@
     });
     document.getElementById("todoContainer").addEventListener("change", function (e) {
       if (e.target && e.target.classList.contains("todo-chk")) {
-        state.checks[e.target.getAttribute("data-chk-id")] = e.target.checked;
+        var nowChecked = !!e.target.checked;
+        state.checks[e.target.getAttribute("data-chk-id")] = nowChecked;
         saveState();
         renderTodos();
+        if (nowChecked) showToast("완료한 할 일로 이동했습니다.");
       }
     });
 
@@ -4165,6 +4910,7 @@
       var key = chip.getAttribute("data-dfilter");
       if (key === "min6m") state.prefs.filterMin6m = !(state.prefs.filterMin6m !== false);
       if (key === "generalOnly") state.prefs.filterGeneralOnly = !(state.prefs.filterGeneralOnly !== false);
+      if (key === "onlineOnly") state.prefs.filterOnlineOnly = !(state.prefs.filterOnlineOnly !== false);
       state.dealsVisibleCount = 20;
       state.expandedDealKey = "";
       saveState();
@@ -4188,7 +4934,7 @@
       if (pf) {
         var dp = findDealByKey(pf.getAttribute("data-prefill-key"));
         if (!dp) return;
-        document.getElementById("promoName").value = [dp.institution || "", dp.product_name || ""].filter(Boolean).join(" ");
+        document.getElementById("promoName").value = formatAssetTitle(dp.institution || "", dp.product_name || dp.name || "");
         document.getElementById("promoMonths").value = Number(dp.term_months) || 12;
         document.getElementById("promoRate").value = Number(dp.base_rate !== undefined && dp.base_rate !== null ? dp.base_rate : (dp.rate || dp.max_rate || dp.pref_rate || 0));
         document.getElementById("promoTax").value = normalizeTax(dp.tax_type);
@@ -4301,6 +5047,7 @@
       var obj = {
         id: id || ("item-" + Date.now()),
         name: document.getElementById("editName").value.trim(),
+      owner: (document.getElementById("editOwner") ? document.getElementById("editOwner").value.trim() : ""),
         amount: Math.max(0, Number(document.getElementById("editAmount").value) || 0),
         rate: Math.max(0, Number(document.getElementById("editRate").value) || 0),
         firstMaturity: document.getElementById("editFirstMat").value,
@@ -4329,11 +5076,25 @@
     document.getElementById("deleteItemBtn").addEventListener("click", function () {
       var id = document.getElementById("editId").value;
       if (!id) return;
+      var target = state.items.find(function (x) { return x.id === id; });
+      var label = target ? formatAssetTitle(target) : "선택한 적금";
+      if (!confirm("'" + label + "' 항목을 삭제할까요?\n(5초 내 실행 취소 가능)")) return;
+      var prevItems = state.items.slice();
+      var prevChecks = Object.assign({}, state.checks);
       state.items = state.items.filter(function (x) { return x.id !== id; });
+      Object.keys(state.checks).forEach(function (k) {
+        if (k.indexOf(id + ":") === 0) delete state.checks[k];
+      });
       saveState();
       closeItemModal();
       renderAll();
-      showToast("삭제했습니다.");
+      showToast("'" + label + "' 삭제했습니다.", function () {
+        state.items = prevItems;
+        state.checks = prevChecks;
+        saveState();
+        renderAll();
+        showToast("복원했습니다.");
+      });
     });
 
     // Rollover Modal
@@ -4369,11 +5130,203 @@
     document.getElementById("pasteApplyBtn").addEventListener("click", function () {
       var list = buildPasteItems();
       if (list.length === 0) return;
+      if (pasteState.mode === "replace" && state.items.length > 0) {
+        if (!confirm("기존 적금 " + state.items.length + "건을 지우고 " + list.length + "건으로 덮어쓸까요?\n(5초 내 실행 취소 가능)")) return;
+      }
+      var prevItems = state.items.slice();
+      var prevChecks = Object.assign({}, state.checks);
       state.items = pasteState.mode === "replace" ? list : state.items.concat(list);
+      if (pasteState.mode === "replace") state.checks = {};
       saveState();
       closePasteModal();
       renderAll();
-      showToast(list.length + "건을 가져왔습니다.");
+      showToast(list.length + "건을 가져왔습니다.", function () {
+        state.items = prevItems;
+        state.checks = prevChecks;
+        saveState();
+        renderAll();
+        showToast("이전 장부로 복원했습니다.");
+      });
+    });
+    var copyTsvBtn = document.getElementById("copyTsvBtn");
+    if (copyTsvBtn) copyTsvBtn.addEventListener("click", function () {
+      if (state.items.length === 0) { showToast("복사할 적금이 없습니다."); return; }
+      var header = ["상품명", "명의자", "기간개월", "월납입", "완납여부", "원금", "최초만기", "지연만기", "금리", "예상이자", "과세유형", "옮길곳"].join("\t");
+      var lines = state.items.filter(function (x) { return !x.completed; }).map(function (x) {
+        return [
+          formatAssetTitle(x),
+          x.owner || "",
+          x.termMonths || 12,
+          x.monthly || 0,
+          x.fullyPaid ? "완납" : (x.paused ? "보류" : "진행"),
+          x.amount || 0,
+          x.firstMaturity || "",
+          x.delayMaturity || "",
+          x.rate || 0,
+          x.expectedInterest || 0,
+          normalizeTax(x.taxType),
+          x.moveTo || ""
+        ].join("\t");
+      });
+      var tsv = [header].concat(lines).join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tsv).then(function () {
+          showToast(lines.length + "건을 표(TSV)로 복사했습니다. 카톡·엑셀에 붙여넣으세요.");
+        }).catch(function () {
+          prompt("아래 내용을 복사하세요 (Ctrl+C):", tsv);
+        });
+      } else {
+        prompt("아래 내용을 복사하세요 (Ctrl+C):", tsv);
+      }
+    });
+
+    var exportBtn = document.getElementById("exportBackupBtn");
+    if (exportBtn) exportBtn.addEventListener("click", function () {
+      var payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        version: 2,
+        items: state.items,
+        inflows: state.inflows,
+        checks: state.checks,
+        prefs: state.prefs,
+        savedDeals: state.savedDeals
+      }, null, 2);
+      var blob = new Blob([payload], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "선납이연_백업_" + fmtDateISO(new Date()) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("백업 파일을 저장했습니다.");
+    });
+
+    var importBtn = document.getElementById("importBackupBtn");
+    var importFile = document.getElementById("importBackupFile");
+    if (importBtn && importFile) {
+      importBtn.addEventListener("click", function () { importFile.click(); });
+      importFile.addEventListener("change", function () {
+        var f = importFile.files && importFile.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result || "{}"));
+            if (!Array.isArray(data.items)) throw new Error("형식 오류");
+            if (!confirm("백업 파일(" + data.items.length + "건)로 현재 장부를 덮어쓸까요?")) return;
+            var prev = JSON.stringify(state);
+            state.items = data.items;
+            if (Array.isArray(data.inflows)) state.inflows = data.inflows;
+            if (data.checks && typeof data.checks === "object") state.checks = data.checks;
+            if (data.prefs && typeof data.prefs === "object") state.prefs = Object.assign({}, state.prefs, data.prefs);
+            if (Array.isArray(data.savedDeals)) state.savedDeals = data.savedDeals;
+            saveState();
+            renderAll();
+            showToast("백업을 불러왔습니다 (" + data.items.length + "건).", function () {
+              var old = JSON.parse(prev);
+              state.items = old.items || [];
+              state.inflows = old.inflows || [];
+              state.checks = old.checks || {};
+              state.prefs = old.prefs || state.prefs;
+              state.savedDeals = old.savedDeals || [];
+              saveState();
+              renderAll();
+              showToast("복원했습니다.");
+            });
+          } catch (err) {
+            showToast("올바른 JSON 백업 파일이 아닙니다.");
+          }
+          importFile.value = "";
+        };
+        reader.readAsText(f);
+      });
+    }
+
+    var guideWrap = document.getElementById("nextAllocGuide");
+    if (guideWrap) guideWrap.addEventListener("click", function (e) {
+      var gp = e.target.closest("[data-guide-prefill]");
+      if (gp) {
+        var dp = findDealByKey(gp.getAttribute("data-guide-prefill"));
+        if (!dp) return;
+        switchTab("deals");
+        document.getElementById("promoName").value = formatAssetTitle(dp.institution || "", dp.product_name || dp.name || "");
+        document.getElementById("promoMonths").value = Number(dp.term_months) || 12;
+        document.getElementById("promoRate").value = Number(dp.base_rate !== undefined && dp.base_rate !== null ? dp.base_rate : (dp.rate || dp.max_rate || dp.pref_rate || 0));
+        document.getElementById("promoTax").value = normalizeTax(dp.tax_type);
+        if (dp.max_limit && Number(dp.max_limit) > 0) {
+          document.getElementById("promoMonthly").value = Number(dp.max_limit);
+          document.getElementById("promoMonthlyHint").textContent = formatKoreanKRW(Number(dp.max_limit), true);
+        }
+        renderPromo();
+        var pm = document.getElementById("promoName");
+        if (pm && pm.scrollIntoView) pm.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("특판 직접 입력에 적용했습니다.");
+        return;
+      }
+      var gt = e.target.closest("[data-goto-tab]");
+      if (gt) switchTab(gt.getAttribute("data-goto-tab"));
+    });
+
+    var exportIcsBtn = document.getElementById("exportIcsBtn");
+    if (exportIcsBtn) exportIcsBtn.addEventListener("click", function () {
+      var res = generateIcsContent(state.items);
+      if (res.count === 0) { showToast("내보낼 만기 일정이 없습니다."); return; }
+      var blob = new Blob([res.ics], { type: "text/calendar;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "선납이연_만기일정_" + fmtDateISO(new Date()) + ".ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("만기 일정 " + res.count + "건을 캘린더(.ics)로 저장했습니다.");
+    });
+
+    ["editJoinDate", "editPrepayMode", "editTermMonths"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", function () { updatePrepayBox("edit"); });
+        el.addEventListener("change", function () { updatePrepayBox("edit"); });
+      }
+    });
+    ["promoJoinDate", "promoPrepayMode", "promoMonths"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", function () { updatePrepayBox("promo"); });
+        el.addEventListener("change", function () { updatePrepayBox("promo"); });
+      }
+    });
+    var editPrepayApply = document.getElementById("editPrepayApplyBtn");
+    if (editPrepayApply) editPrepayApply.addEventListener("click", function () {
+      var jVal = document.getElementById("editJoinDate").value;
+      var term = Number(document.getElementById("editTermMonths").value) || 12;
+      var mode = document.getElementById("editPrepayMode").value;
+      var res = calcPrepayTargetDate(jVal, term, mode);
+      if (!res) { showToast("먼저 가입일을 선택하세요."); return; }
+      var memoEl = document.getElementById("editMemo");
+      if (memoEl) memoEl.value = (memoEl.value ? memoEl.value + " / " : "") + res.note;
+      showToast("막달 입금 목표일을 메모에 넣었습니다.");
+    });
+
+    var guideClickEl = document.getElementById("nextAllocGuide");
+    if (guideClickEl) guideClickEl.addEventListener("click", function (e) {
+      var csBtn = e.target.closest("#copyFamilySummaryBtn");
+      if (!csBtn) return;
+      var sim = computeSnowballChain();
+      var txt = buildFamilySummaryText(sim);
+      if (!txt) { showToast("복사할 적금이 없습니다."); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showToast("가족 공유 3줄 요약을 복사했습니다.");
+        }).catch(function () {
+          prompt("복사해 붙여넣으세요 (PC: Ctrl+C → Ctrl+V):", txt);
+        });
+      } else {
+        prompt("복사해 붙여넣으세요 (PC: Ctrl+C → Ctrl+V):", txt);
+      }
     });
   }
 
@@ -4386,12 +5339,9 @@
     document.getElementById("trendBenchInput").value = state.prefs.benchRate;
     function parseUrlLimit(raw) {
       if (!raw) return 0;
-      var s = String(raw).replace(/,/g, "").trim();
-      var num = Number(s.replace(/[^0-9.]/g, ""));
-      if (!isFinite(num) || num <= 0) return 0;
-      if (/억/.test(s)) return Math.round(num * 100000000);
-      if (/만/.test(s)) return Math.round(num * 10000);
-      return Math.round(num);
+      var s = String(raw).trim();
+      if (/^-/.test(s)) return 0;
+      return parseKrAmount(s);
     }
 
     function applyUrlDealParams() {
