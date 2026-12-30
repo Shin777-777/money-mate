@@ -11,9 +11,11 @@ Never writes personal data or fabricated rates; exits non-zero if all fetches fa
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,10 +23,24 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE_URL = "https://finlife.fss.or.kr/finlifeapi"
-TIMEOUT_SECONDS = 15
+TIMEOUT_SECONDS = 20
+MAX_RETRIES = 3
+RETRY_BACKOFF_SECONDS = (2, 4)
 OUTPUT_PATH = Path("deals.json")
 MAX_DEALS = 24
 PREFERRED_TERMS = {6, 12, 24, 36}
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "ko-KR,ko;q=0.9",
+    "Referer": "https://finlife.fss.or.kr/",
+    "Connection": "close",
+}
 
 ENDPOINTS = [
     ("depositProductsSearch.json", "정기예금"),
@@ -47,13 +63,33 @@ def fetch_json(endpoint: str, api_key: str, top_fin_grp_no: str, page_no: int = 
         }
     )
     url = f"{BASE_URL}/{endpoint}?{params}"
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "money-mate-finlife-bot/1.0"},
-    )
-    with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
-        raw = resp.read().decode("utf-8")
-    return json.loads(raw)
+
+    last_exc: Exception | None = None
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
+                raw = resp.read().decode("utf-8")
+            return json.loads(raw)
+        except (
+            http.client.RemoteDisconnected,
+            http.client.HTTPException,
+            urllib.error.HTTPError,
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+            json.JSONDecodeError,
+        ) as exc:
+            last_exc = exc
+            if attempt < MAX_RETRIES:
+                wait = RETRY_BACKOFF_SECONDS[min(attempt - 1, len(RETRY_BACKOFF_SECONDS) - 1)]
+                print(
+                    f"[RETRY {attempt}/{MAX_RETRIES}] {endpoint} ({top_fin_grp_no}): {exc} -> {wait}s 대기",
+                    file=sys.stderr,
+                )
+                time.sleep(wait)
+
+    raise RuntimeError(f"Failed after {MAX_RETRIES} attempts: {last_exc}")
 
 
 def parse_products(payload: dict, kind_label: str, group_label: str) -> list[dict]:
@@ -67,7 +103,6 @@ def parse_products(payload: dict, kind_label: str, group_label: str) -> list[dic
     base_list = result.get("baseList") or []
     opt_list = result.get("optionList") or []
 
-    # Index options by (fin_co_no, fin_prdt_cd)
     opts_by_key: dict[tuple[str, str], list[dict]] = {}
     for opt in opt_list:
         key = (str(opt.get("fin_co_no", "")), str(opt.get("fin_prdt_cd", "")))
@@ -80,7 +115,6 @@ def parse_products(payload: dict, kind_label: str, group_label: str) -> list[dic
         if not options:
             continue
 
-        # Pick the best option among preferred terms (fallback to all options)
         def opt_term(o: dict) -> int:
             try:
                 return int(str(o.get("save_trm", "")).strip())
@@ -170,11 +204,15 @@ def main() -> int:
                 all_items.extend(parsed)
                 success_calls += 1
                 print(f"[OK] {kind_label}/{grp_label}: {len(parsed)} products parsed")
-            except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as exc:
-                print(f"[WARN] Failed {endpoint} ({grp_code}): {exc}", file=sys.stderr)
+            except Exception as exc:
+                print(f"[WARN] Skipped {endpoint} ({grp_code}): {exc}", file=sys.stderr)
 
     if success_calls == 0 or not all_items:
-        print("[ERROR] No deals retrieved; keeping existing deals.json unchanged.", file=sys.stderr)
+        print(
+            "[ERROR] 모든 요청이 실패해 기존 deals.json을 유지합니다. "
+            "finlife.fss.or.kr이 해외 GitHub Actions IP를 차단(geo-block)했을 수 있습니다.",
+            file=sys.stderr,
+        )
         return 1
 
     top_deals = dedupe_and_rank(all_items, limit=MAX_DEALS)
