@@ -755,6 +755,49 @@
     white-space: nowrap;
   }
 
+  .deal-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .deal-row-wrap {
+    border-bottom: 1px solid var(--line);
+  }
+  .deal-row-wrap:last-child {
+    border-bottom: none;
+  }
+  .deal-row-wrap .deal-item {
+    border-bottom: none;
+  }
+  .deal-detail {
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .deal-detail-grid {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 5px 10px;
+    line-height: 1.45;
+  }
+  .deal-detail-grid dt {
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .deal-detail-grid dd {
+    margin: 0;
+    color: var(--text);
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+  .deal-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
   .feed-note {
     font-size: 12px;
     color: var(--text-sub);
@@ -1227,6 +1270,10 @@
         </div>
         <button type="button" class="btn btn-sm" id="refreshDealsBtn">새로고침</button>
       </div>
+      <div class="deal-filters" id="dealFilterChips">
+        <button type="button" class="seg-btn active" data-dfilter="min6m" id="chipMin6m">6개월 이상</button>
+        <button type="button" class="seg-btn active" data-dfilter="generalOnly" id="chipGeneralOnly">일반 가입만</button>
+      </div>
       <div id="liveDealsList"></div>
     </div>
 
@@ -1503,6 +1550,7 @@
     deals: [],
     dealsUpdatedAt: "",
     dealsMode: "idle",
+    expandedDealIdx: -1,
     prefs: {
       goalTarget: 100000000,
       goalMonthly: 1000000,
@@ -1510,7 +1558,9 @@
       goalTax: "세금우대",
       trendMode: "flat",
       trendShift: 0.5,
-      benchRate: 3.5
+      benchRate: 3.5,
+      filterMin6m: true,
+      filterGeneralOnly: true
     }
   };
 
@@ -2071,11 +2121,23 @@
     return "손익분기 금리 · 6개월 단기(연 " + benchRatePct.toFixed(2) + "%)로 가려면 만기 후 재예치 금리가 연 " + neededLong.toFixed(2) + "% 이상이어야 12개월보다 이득이에요.";
   }
 
+  var RESTRICTED_RE = /아이|키즈|어린이|아기|청년|군인|장병|국군|임산부|다자녀|신혼|출산|시니어|기초생활|장애인|한부모|외국인|유학생|우대대상|행복|희망|내일채움|도약|31일적금/;
+
+  function isDealRestricted(d) {
+    if (!d) return false;
+    if (d.restricted === true) return true;
+    var jd = String(d.join_deny || "1").trim();
+    if (jd === "2" || jd === "3") return true;
+    var txt = (d.product_name || "") + " " + (d.join_member || "");
+    return RESTRICTED_RE.test(txt);
+  }
+
   function evaluateDeal(params) {
     var monthly = Math.max(0, Number(params.monthly) || 0);
     var months = Math.max(1, Number(params.months) || 12);
     var ratePct = Math.max(0, Number(params.rate) || 0);
     var taxType = normalizeTax(params.taxType);
+    var restrictedFlag = !!params.restricted;
     var tax = taxRateOf(taxType);
     var regularGross = monthly * (ratePct / 100) * ((months * (months + 1)) / 24);
     var regularNet = Math.round(regularGross * (1 - tax));
@@ -2103,6 +2165,12 @@
       return normalizeTax(x.taxType) === "일반과세" ? s + calcAnnualInterest(x).gross : s;
     }, 0) + (taxType === "일반과세" ? regularGross : 0);
 
+    if (restrictedFlag) {
+      return { level: "fair", badge: "대상 제한", score: 5, headline: "특정 대상 전용 상품이에요", reason: "가입 대상 조건을 먼저 확인하세요.", beText: beText, regularNet: regularNet };
+    }
+    if (months < 6) {
+      return { level: "fair", badge: "초단기", score: 12, headline: "6개월 미만 초단기 상품이에요", reason: "실제 이자 금액이 작아 선납이연 효율이 낮습니다. (세후 약 " + fmtWon(regularNet) + ")", beText: beText, regularNet: regularNet };
+    }
     if (annualGeneralGross >= 16000000 && taxType === "일반과세") {
       return { level: "caution", badge: "비추천", score: 15, headline: "종합과세 부담이 커집니다", reason: "세금우대·비과세 한도 우선 적용을 검토하세요.", beText: beText, regularNet: regularNet };
     }
@@ -2169,35 +2237,109 @@
       });
   }
 
+  function renderDealFilterChips() {
+    var c6 = document.getElementById("chipMin6m");
+    var cg = document.getElementById("chipGeneralOnly");
+    if (c6) c6.classList.toggle("active", state.prefs.filterMin6m !== false);
+    if (cg) cg.classList.toggle("active", state.prefs.filterGeneralOnly !== false);
+  }
+
   function renderLiveDeals() {
+    renderDealFilterChips();
     var stEl = document.getElementById("dealsStatus");
     var listEl = document.getElementById("liveDealsList");
 
     if (state.dealsMode === "live" && state.deals.length > 0) {
-      stEl.textContent = state.dealsUpdatedAt ? ("오늘 금리 (" + String(state.dealsUpdatedAt).slice(0, 10) + ")") : "오늘 금리";
-      var scored = state.deals.map(function (d, idx) {
+      var min6 = state.prefs.filterMin6m !== false;
+      var genOnly = state.prefs.filterGeneralOnly !== false;
+
+      var scored = [];
+      state.deals.forEach(function (d, idx) {
         var name = [d.institution || "", d.product_name || ""].filter(Boolean).join(" ").trim() || "특판 상품";
         var term = Math.max(1, Number(d.term_months) || 12);
-        var rate = Number(d.pref_rate || d.base_rate || 0);
-        var taxType = normalizeTax(d.tax_type);
-        var ev = evaluateDeal({ monthly: 1000000, months: term, rate: rate, taxType: taxType });
-        return { idx: idx, name: name, term: term, rate: rate, taxType: taxType, channel: d.channel || "", ev: ev };
-      });
-      scored.sort(function (a, b) { return b.ev.score - a.ev.score; });
+        var restricted = isDealRestricted(d);
+        if (min6 && term < 6) return;
+        if (genOnly && restricted) return;
 
-      listEl.innerHTML = scored.slice(0, 12).map(function (s) {
+        var hasBase = d.base_rate !== undefined && d.base_rate !== null && d.base_rate !== "";
+        var baseRate = hasBase ? Number(d.base_rate) : (d.rate !== undefined && d.rate !== null ? Number(d.rate) : Number(d.pref_rate || d.max_rate || 0));
+        var maxRate = Number(d.max_rate || d.pref_rate || baseRate);
+        if (isNaN(baseRate)) baseRate = 0;
+        if (isNaN(maxRate) || maxRate < baseRate) maxRate = baseRate;
+
+        var taxType = normalizeTax(d.tax_type);
+        var ev = evaluateDeal({ monthly: 1000000, months: term, rate: baseRate, taxType: taxType, restricted: restricted });
+        scored.push({
+          idx: idx,
+          raw: d,
+          name: name,
+          term: term,
+          baseRate: baseRate,
+          maxRate: maxRate,
+          hasBase: hasBase,
+          taxType: taxType,
+          restricted: restricted,
+          channel: d.channel || "",
+          ev: ev
+        });
+      });
+
+      scored.sort(function (a, b) {
+        if (b.ev.score !== a.ev.score) return b.ev.score - a.ev.score;
+        return b.baseRate - a.baseRate;
+      });
+
+      var dateLabel = state.dealsUpdatedAt ? ("오늘 금리 (" + String(state.dealsUpdatedAt).slice(0, 10) + ")") : "오늘 금리";
+      stEl.textContent = dateLabel + " · " + scored.length + "건 표시";
+
+      if (scored.length === 0) {
+        listEl.innerHTML = '<div class="feed-note">조건에 맞는 상품이 없습니다 · 위 필터를 조정해 보세요.</div>';
+        return;
+      }
+
+      listEl.innerHTML = scored.slice(0, 20).map(function (s) {
         var bCls = s.ev.level === "good" ? "badge-good" : (s.ev.level === "caution" ? "badge-caution" : "");
+        var restBadge = s.restricted ? '<span class="badge">제한 있음</span>' : '';
+        var rateLine = s.hasBase
+          ? ("기본 " + s.baseRate.toFixed(2) + "% · 최고 " + s.maxRate.toFixed(2) + "%")
+          : ("최고 " + s.maxRate.toFixed(2) + "% (기본 미제공)");
+        var isOpen = state.expandedDealIdx === s.idx;
+        var detailHtml = "";
+        if (isOpen) {
+          var d = s.raw;
+          var limitTxt = d.max_limit ? fmtWon(d.max_limit) : "별도 안내 / 제한 없음";
+          var joinTxt = d.join_member || (s.restricted ? "특정 대상 제한 (상품 안내 확인)" : "제한 없음");
+          var condTxt = d.spcl_cnd || "별도 우대 조건 없음";
+          var rsrvTxt = d.rsrv_type_nm || "-";
+          var noteTxt = d.etc_note || "-";
+          detailHtml =
+            '<div class="deal-detail">' +
+              '<dl class="deal-detail-grid">' +
+                '<dt>가입 대상</dt><dd>' + escapeHtml(joinTxt) + '</dd>' +
+                '<dt>우대 조건</dt><dd>' + escapeHtml(condTxt) + '</dd>' +
+                '<dt>월/최대 한도</dt><dd class="num">' + escapeHtml(limitTxt) + '</dd>' +
+                '<dt>적립 유형</dt><dd>' + escapeHtml(rsrvTxt) + '</dd>' +
+                '<dt>유의사항</dt><dd>' + escapeHtml(noteTxt) + '</dd>' +
+              '</dl>' +
+              '<div class="deal-detail-actions">' +
+                '<button type="button" class="btn btn-sm btn-primary" data-prefill-idx="' + s.idx + '">직접 입력으로 보내기</button>' +
+              '</div>' +
+            '</div>';
+        }
         return (
-          '<button type="button" class="deal-item" data-deal-idx="' + s.idx + '">' +
-            '<div>' +
-              '<div class="deal-name"><span class="badge ' + bCls + '">' + escapeHtml(s.ev.badge) + '</span>' + escapeHtml(s.name) + '</div>' +
-              '<div class="deal-meta">' + s.term + '개월 · ' + escapeHtml(s.taxType) + (s.channel ? " · " + escapeHtml(s.channel) : "") + '</div>' +
-            '</div>' +
-            '<div style="text-align:right;">' +
-              '<div class="deal-rate num">연 ' + s.rate.toFixed(2) + '%</div>' +
-              '<div class="deal-net num">월100만 세후 ' + fmtMan(s.ev.regularNet) + '</div>' +
-            '</div>' +
-          '</button>'
+          '<div class="deal-row-wrap">' +
+            '<button type="button" class="deal-item" data-deal-idx="' + s.idx + '" aria-expanded="' + (isOpen ? "true" : "false") + '">' +
+              '<div>' +
+                '<div class="deal-name"><span class="badge ' + bCls + '">' + escapeHtml(s.ev.badge) + '</span>' + restBadge + escapeHtml(s.name) + '</div>' +
+                '<div class="deal-meta">' + s.term + '개월 · ' + escapeHtml(s.taxType) + (s.raw.rsrv_type_nm ? " · " + escapeHtml(s.raw.rsrv_type_nm) : "") + (s.channel ? " · " + escapeHtml(s.channel) : "") + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;">' +
+                '<div class="deal-rate num">' + rateLine + '</div>' +
+                '<div class="deal-net num">월100만 기본 세후 ' + fmtMan(s.ev.regularNet) + '</div>' +
+              '</div>' +
+            '</button>' +
+            detailHtml +
+          '</div>'
         );
       }).join("");
       return;
@@ -2750,17 +2892,38 @@
     });
 
     document.getElementById("refreshDealsBtn").addEventListener("click", function () { fetchLiveDeals(true); });
+    document.getElementById("dealFilterChips").addEventListener("click", function (e) {
+      var chip = e.target.closest("[data-dfilter]");
+      if (!chip) return;
+      var key = chip.getAttribute("data-dfilter");
+      if (key === "min6m") state.prefs.filterMin6m = !(state.prefs.filterMin6m !== false);
+      if (key === "generalOnly") state.prefs.filterGeneralOnly = !(state.prefs.filterGeneralOnly !== false);
+      state.expandedDealIdx = -1;
+      saveState();
+      renderLiveDeals();
+    });
     document.getElementById("liveDealsList").addEventListener("click", function (e) {
+      var pf = e.target.closest("[data-prefill-idx]");
+      if (pf) {
+        var dp = state.deals[Number(pf.getAttribute("data-prefill-idx"))];
+        if (!dp) return;
+        document.getElementById("promoName").value = [dp.institution || "", dp.product_name || ""].filter(Boolean).join(" ");
+        document.getElementById("promoMonths").value = Number(dp.term_months) || 12;
+        document.getElementById("promoRate").value = Number(dp.base_rate !== undefined && dp.base_rate !== null ? dp.base_rate : (dp.rate || dp.max_rate || dp.pref_rate || 0));
+        document.getElementById("promoTax").value = normalizeTax(dp.tax_type);
+        if (dp.max_limit && Number(dp.max_limit) > 0) {
+          document.getElementById("promoMonthly").value = Number(dp.max_limit);
+          document.getElementById("promoMonthlyHint").textContent = formatKoreanKRW(Number(dp.max_limit), true);
+        }
+        renderPromo();
+        showToast("아래 직접 입력 칸에 채웠습니다.");
+        return;
+      }
       var btn = e.target.closest(".deal-item[data-deal-idx]");
       if (!btn) return;
-      var d = state.deals[Number(btn.getAttribute("data-deal-idx"))];
-      if (!d) return;
-      document.getElementById("promoName").value = [d.institution || "", d.product_name || ""].filter(Boolean).join(" ");
-      document.getElementById("promoMonths").value = Number(d.term_months) || 12;
-      document.getElementById("promoRate").value = Number(d.pref_rate || d.base_rate || 0);
-      document.getElementById("promoTax").value = normalizeTax(d.tax_type);
-      renderPromo();
-      showToast("아래 판정 계산기에 불러왔습니다.");
+      var idx = Number(btn.getAttribute("data-deal-idx"));
+      state.expandedDealIdx = (state.expandedDealIdx === idx) ? -1 : idx;
+      renderLiveDeals();
     });
 
     ["promoName", "promoMonthly", "promoMonths", "promoRate", "promoTax", "promoSchedule"].forEach(function (id) {
