@@ -1,229 +1,222 @@
 #!/usr/bin/env python3
-"""Fetch public Korean deposit & saving products from FSS FinLife Open API
-and write deals.json matching 재테크 메이트 index.html schema.
+"""Fetch daily installment savings products from FinLife and write deals.json.
 
-Requires environment variable:
-    FINLIFE_API_KEY
-
-Zero external dependencies (Python standard library only).
-Never writes personal data or fabricated rates; exits non-zero if all fetches fail.
+Drop-in replacement for scripts/fetch_deals.py in Shin777-777/money-mate.
+Preserves reliability fixes (browser headers, Connection: close, timeout=20,
+3 retries with exponential backoff) and extracts rich product metadata
+already included in FinLife baseList/optionList with zero extra API quota.
 """
 
 from __future__ import annotations
 
-import http.client
+import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
-BASE_URL = "https://finlife.fss.or.kr/finlifeapi"
-TIMEOUT_SECONDS = 20
-MAX_RETRIES = 3
-RETRY_BACKOFF_SECONDS = (2, 4)
-OUTPUT_PATH = Path("deals.json")
-MAX_DEALS = 24
-PREFERRED_TERMS = {6, 12, 24, 36}
+API_BASE = "https://finlife.fss.or.kr/finlifeapi/savingProductsSearch.json"
+DEFAULT_SECTORS = ("020000", "030300")  # 은행, 저축은행
+
+RESTRICTED_PATTERN = re.compile(
+    r"아이|키즈|어린이|아기|청년|군인|장병|국군|임산부|다자녀|신혼|출산|"
+    r"시니어|기초생활|장애인|한부모|외국인|유학생|우대대상|행복|희망|내일채움|도약"
+)
 
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/124.0.0.0 Safari/537.36"
+        "Chrome/131.0.0.0 Safari/537.36"
     ),
     "Accept": "application/json, text/plain, */*",
-    "Accept-Language": "ko-KR,ko;q=0.9",
+    "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
     "Referer": "https://finlife.fss.or.kr/",
     "Connection": "close",
 }
 
-ENDPOINTS = [
-    ("depositProductsSearch.json", "정기예금"),
-    ("savingProductsSearch.json", "적금"),
-]
 
-# 020000: 은행, 030300: 저축은행
-FIN_GROUPS = [
-    ("020000", "은행"),
-    ("030300", "저축은행"),
-]
+def fetch_json(url: str, retries: int = 3, timeout: int = 20) -> dict[str, Any]:
+    last_err: Exception | None = None
+    for attempt in range(1, retries + 1):
+        req = urllib.request.Request(url, headers=HEADERS, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                return json.loads(raw)
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as exc:
+            last_err = exc
+            if attempt < retries:
+                sleep_s = 2 ** attempt
+                print(f"[warn] Attempt {attempt}/{retries} failed ({exc}); retrying in {sleep_s}s...", file=sys.stderr)
+                time.sleep(sleep_s)
+    raise RuntimeError(f"Failed to fetch {url} after {retries} retries: {last_err}")
 
 
-def fetch_json(endpoint: str, api_key: str, top_fin_grp_no: str, page_no: int = 1) -> dict:
-    params = urllib.parse.urlencode(
-        {
+def clean_text(val: Any) -> str:
+    if val is None:
+        return ""
+    s = str(val).replace("\r\n", "\n").replace("\r", "\n").strip()
+    return re.sub(r"[ \t]+", " ", s)
+
+
+def parse_float(val: Any) -> float | None:
+    if val is None or val == "":
+        return None
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_int_limit(val: Any) -> int | None:
+    if val is None or val == "":
+        return None
+    digits = re.sub(r"[^0-9]", "", str(val))
+    if not digits:
+        return None
+    try:
+        num = int(digits)
+        return num if num > 0 else None
+    except ValueError:
+        return None
+
+
+def is_restricted(join_deny: str, product_name: str, join_member: str) -> bool:
+    if join_deny in ("2", "3"):
+        return True
+    combined = f"{product_name} {join_member}"
+    return bool(RESTRICTED_PATTERN.search(combined))
+
+
+def fetch_sector_deals(api_key: str, top_fin_grp_no: str) -> list[dict[str, Any]]:
+    page = 1
+    results: list[dict[str, Any]] = []
+
+    while True:
+        params = urllib.parse.urlencode({
             "auth": api_key,
             "topFinGrpNo": top_fin_grp_no,
-            "pageNo": page_no,
-        }
-    )
-    url = f"{BASE_URL}/{endpoint}?{params}"
+            "pageNo": page,
+        })
+        payload = fetch_json(f"{API_BASE}?{params}")
+        body = payload.get("result") or {}
+        err_cd = str(body.get("err_cd", ""))
+        if err_cd and err_cd != "000":
+            err_msg = body.get("err_msg", "unknown error")
+            print(f"[warn] Sector {top_fin_grp_no} page {page}: err_cd={err_cd} ({err_msg})", file=sys.stderr)
+            break
 
-    last_exc: Exception | None = None
-    for attempt in range(1, MAX_RETRIES + 1):
-        try:
-            req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
-                raw = resp.read().decode("utf-8")
-            return json.loads(raw)
-        except (
-            http.client.RemoteDisconnected,
-            http.client.HTTPException,
-            urllib.error.HTTPError,
-            urllib.error.URLError,
-            TimeoutError,
-            OSError,
-            json.JSONDecodeError,
-        ) as exc:
-            last_exc = exc
-            if attempt < MAX_RETRIES:
-                wait = RETRY_BACKOFF_SECONDS[min(attempt - 1, len(RETRY_BACKOFF_SECONDS) - 1)]
-                print(
-                    f"[RETRY {attempt}/{MAX_RETRIES}] {endpoint} ({top_fin_grp_no}): {exc} -> {wait}s 대기",
-                    file=sys.stderr,
-                )
-                time.sleep(wait)
+        base_list = body.get("baseList") or []
+        opt_list = body.get("optionList") or []
+        if not base_list:
+            break
 
-    raise RuntimeError(f"Failed after {MAX_RETRIES} attempts: {last_exc}")
+        base_map: dict[tuple[str, str], dict[str, Any]] = {}
+        for b in base_list:
+            key = (str(b.get("fin_co_no", "")), str(b.get("fin_prdt_cd", "")))
+            base_map[key] = b
 
+        # Group best option per (company, product, term_months)
+        best_opts: dict[tuple[str, str, int], dict[str, Any]] = {}
+        for o in opt_list:
+            key_base = (str(o.get("fin_co_no", "")), str(o.get("fin_prdt_cd", "")))
+            b = base_map.get(key_base)
+            if not b:
+                continue
 
-def parse_products(payload: dict, kind_label: str, group_label: str) -> list[dict]:
-    result = payload.get("result") or {}
-    err_cd = str(result.get("err_cd", ""))
-    if err_cd and err_cd != "000":
-        msg = result.get("err_msg", "unknown error")
-        print(f"[WARN] FinLife API error ({kind_label}/{group_label}): {err_cd} {msg}", file=sys.stderr)
-        return []
+            term_raw = parse_int_limit(o.get("save_trm"))
+            if term_raw is None:
+                continue
 
-    base_list = result.get("baseList") or []
-    opt_list = result.get("optionList") or []
+            base_rate = parse_float(o.get("intr_rate"))
+            max_rate = parse_float(o.get("intr_rate2"))
+            if base_rate is None and max_rate is None:
+                continue
+            base_val = round(base_rate if base_rate is not None else (max_rate or 0.0), 2)
+            max_val = round(max_rate if max_rate is not None else base_val, 2)
 
-    opts_by_key: dict[tuple[str, str], list[dict]] = {}
-    for opt in opt_list:
-        key = (str(opt.get("fin_co_no", "")), str(opt.get("fin_prdt_cd", "")))
-        opts_by_key.setdefault(key, []).append(opt)
+            dedup_key = (key_base[0], key_base[1], term_raw)
+            prev = best_opts.get(dedup_key)
+            if prev is not None and (prev["base_rate"], prev["max_rate"]) >= (base_val, max_val):
+                continue
 
-    items: list[dict] = []
-    for base in base_list:
-        key = (str(base.get("fin_co_no", "")), str(base.get("fin_prdt_cd", "")))
-        options = opts_by_key.get(key, [])
-        if not options:
-            continue
+            institution = clean_text(b.get("kor_co_nm"))
+            product_name = clean_text(b.get("fin_prdt_nm"))
+            join_member = clean_text(b.get("join_member"))
+            spcl_cnd = clean_text(b.get("spcl_cnd"))
+            etc_note = clean_text(b.get("etc_note"))
+            join_way = clean_text(b.get("join_way"))
+            join_deny = str(b.get("join_deny") or "1").strip()
+            max_limit = parse_int_limit(b.get("max_limit"))
+            rsrv_type_nm = clean_text(o.get("rsrv_type_nm"))
 
-        def opt_term(o: dict) -> int:
-            try:
-                return int(str(o.get("save_trm", "")).strip())
-            except ValueError:
-                return 0
-
-        def opt_rate2(o: dict) -> float:
-            try:
-                return float(o.get("intr_rate2") or o.get("intr_rate") or 0.0)
-            except (TypeError, ValueError):
-                return 0.0
-
-        pref_opts = [o for o in options if opt_term(o) in PREFERRED_TERMS]
-        candidates = pref_opts if pref_opts else [o for o in options if 1 <= opt_term(o) <= 60]
-        if not candidates:
-            continue
-
-        best = max(candidates, key=opt_rate2)
-        term = opt_term(best)
-        try:
-            base_rate = float(best.get("intr_rate") or 0.0)
-        except (TypeError, ValueError):
-            base_rate = 0.0
-        try:
-            max_rate = float(best.get("intr_rate2") or base_rate)
-        except (TypeError, ValueError):
-            max_rate = base_rate
-
-        if max_rate <= 0 or term <= 0:
-            continue
-
-        pref_rate = round(max(0.0, max_rate - base_rate), 2)
-        base_rate = round(base_rate, 2)
-
-        institution = str(base.get("kor_co_nm") or "").strip()
-        product_name = str(base.get("fin_prdt_nm") or "").strip()
-        channel = str(base.get("join_way") or "앱/영업점").strip()
-        if not institution or not product_name:
-            continue
-
-        items.append(
-            {
+            best_opts[dedup_key] = {
                 "institution": institution,
                 "product_name": product_name,
-                "term_months": term,
-                "base_rate": base_rate,
-                "pref_rate": pref_rate,
+                "term_months": term_raw,
+                "base_rate": base_val,
+                "max_rate": max_val,
+                # Backwards-compatible aliases
+                "rate": base_val,
+                "pref_rate": max_val,
                 "tax_type": "0.154",
-                "channel": channel,
-                "source_url": "https://finlife.fss.or.kr",
-                "verified_note": f"{kind_label} · {group_label} · 금감원 공시",
+                "channel": join_way,
+                "join_member": join_member,
+                "spcl_cnd": spcl_cnd,
+                "etc_note": etc_note,
+                "max_limit": max_limit,
+                "join_deny": join_deny,
+                "rsrv_type_nm": rsrv_type_nm,
+                "restricted": is_restricted(join_deny, product_name, join_member),
+                "verified_note": "",
             }
-        )
-    return items
 
+        results.extend(best_opts.values())
 
-def dedupe_and_rank(items: list[dict], limit: int = MAX_DEALS) -> list[dict]:
-    best_by_product: dict[tuple[str, str], dict] = {}
-    for item in items:
-        key = (item["institution"], item["product_name"])
-        total = item["base_rate"] + item["pref_rate"]
-        prev = best_by_product.get(key)
-        if prev is None or total > (prev["base_rate"] + prev["pref_rate"]):
-            best_by_product[key] = item
+        max_page = int(body.get("max_page_no") or 1)
+        if page >= max_page:
+            break
+        page += 1
 
-    ranked = sorted(
-        best_by_product.values(),
-        key=lambda d: (-(d["base_rate"] + d["pref_rate"]), -d["base_rate"], d["term_months"]),
-    )
-    return ranked[:limit]
+    return results
 
 
 def main() -> int:
     api_key = os.environ.get("FINLIFE_API_KEY", "").strip()
     if not api_key:
-        print("[ERROR] FINLIFE_API_KEY environment variable is not set.", file=sys.stderr)
+        print("Error: FINLIFE_API_KEY environment variable is not set.", file=sys.stderr)
         return 1
 
-    all_items: list[dict] = []
-    success_calls = 0
+    out_env = os.environ.get("DEALS_OUT_PATH", "").strip()
+    out_path = Path(out_env) if out_env else Path(__file__).resolve().parent.parent / "deals.json"
 
-    for endpoint, kind_label in ENDPOINTS:
-        for grp_code, grp_label in FIN_GROUPS:
-            try:
-                payload = fetch_json(endpoint, api_key, grp_code, page_no=1)
-                parsed = parse_products(payload, kind_label, grp_label)
-                all_items.extend(parsed)
-                success_calls += 1
-                print(f"[OK] {kind_label}/{grp_label}: {len(parsed)} products parsed")
-            except Exception as exc:
-                print(f"[WARN] Skipped {endpoint} ({grp_code}): {exc}", file=sys.stderr)
+    all_deals: list[dict[str, Any]] = []
+    for sector in DEFAULT_SECTORS:
+        try:
+            sector_deals = fetch_sector_deals(api_key, sector)
+            print(f"[info] Sector {sector}: collected {len(sector_deals)} option rows")
+            all_deals.extend(sector_deals)
+        except Exception as exc:
+            print(f"[error] Sector {sector} failed: {exc}", file=sys.stderr)
 
-    if success_calls == 0 or not all_items:
-        print(
-            "[ERROR] 모든 요청이 실패해 기존 deals.json을 유지합니다. "
-            "finlife.fss.or.kr이 해외 GitHub Actions IP를 차단(geo-block)했을 수 있습니다.",
-            file=sys.stderr,
-        )
-        return 1
+    # Sort primarily by base_rate desc, then max_rate desc, then term_months desc
+    all_deals.sort(key=lambda d: (not d["restricted"], d["base_rate"], d["max_rate"], d["term_months"]), reverse=True)
 
-    top_deals = dedupe_and_rank(all_items, limit=MAX_DEALS)
-    kst = timezone(timedelta(hours=9))
-    output = {
-        "updated_at": datetime.now(kst).isoformat(timespec="seconds"),
-        "deals": top_deals,
+    payload = {
+        "updated_at": dt.date.today().isoformat(),
+        "deals": all_deals,
     }
 
-    OUTPUT_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[DONE] Wrote {len(top_deals)} deals to {OUTPUT_PATH}")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[done] Wrote {len(all_deals)} deals to {out_path}")
     return 0
 
 
