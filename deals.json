@@ -1,0 +1,269 @@
+{
+  "updated_at": "2026-12-30T13:37:10+09:00",
+  "deals": [
+    {
+      "institution": "토스뱅크 주식회사",
+      "product_name": "토스뱅크 키워봐요 31일적금",
+      "term_months": 1,
+      "base_rate": 1.0,
+      "pref_rate": 9.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "애큐온저축은행",
+      "product_name": "처음만난적금",
+      "term_months": 12,
+      "base_rate": 6.5,
+      "pref_rate": 1.5,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "교보SBI저축은행",
+      "product_name": "마이홈 정기적금",
+      "term_months": 12,
+      "base_rate": 4.0,
+      "pref_rate": 4.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "애큐온저축은행",
+      "product_name": "애(愛)랑해적금",
+      "term_months": 12,
+      "base_rate": 3.0,
+      "pref_rate": 5.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "주식회사 케이뱅크",
+      "product_name": "마이키즈 적금",
+      "term_months": 36,
+      "base_rate": 3.3,
+      "pref_rate": 4.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "교보SBI저축은행",
+      "product_name": "아이적금",
+      "term_months": 12,
+      "base_rate": 3.9,
+      "pref_rate": 3.2,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "애큐온저축은행",
+      "product_name": "청년플랜적금",
+      "term_months": 12,
+      "base_rate": 3.5,
+      "pref_rate": 3.5,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "주식회사 카카오뱅크",
+      "product_name": "카카오뱅크 우리아이적금",
+      "term_months": 12,
+      "base_rate": 3.0,
+      "pref_rate": 4.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "경남은행",
+      "product_name": "오면우대! 하면우대!\n정기적금",
+      "term_months": 12,
+      "base_rate": 1.9,
+      "pref_rate": 5.1,
+      "tax_type": "0.154",
+      "channel": "영업점,인터넷,스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "유안타저축은행",
+      "product_name": "아이행복적금",
+      "term_months": 12,
+      "base_rate": 3.95,
+      "pref_rate": 3.0,
+      "tax_type": "0.154",
+      "channel": "영업점",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "주식회사 케이뱅크",
+      "product_name": "궁금한 적금",
+      "term_months": 1,
+      "base_rate": 0.7,
+      "pref_rate": 6.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "농협은행주식회사",
+      "product_name": "NH1934월복리적금",
+      "term_months": 12,
+      "base_rate": 2.9,
+      "pref_rate": 3.5,
+      "tax_type": "0.154",
+      "channel": "영업점,인터넷,스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "MS저축은행",
+      "product_name": "아이사랑 정기적금",
+      "term_months": 12,
+      "base_rate": 6.0,
+      "pref_rate": 0.0,
+      "tax_type": "0.154",
+      "channel": "영업점",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "디비저축은행",
+      "product_name": "DB행복씨앗적금",
+      "term_months": 12,
+      "base_rate": 4.0,
+      "pref_rate": 2.0,
+      "tax_type": "0.154",
+      "channel": "영업점",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "디비저축은행",
+      "product_name": "M-DB행복씨앗적금",
+      "term_months": 12,
+      "base_rate": 4.0,
+      "pref_rate": 2.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "고려저축은행",
+      "product_name": "자녀와 행복 PLUS 정기 적금",
+      "term_months": 12,
+      "base_rate": 3.0,
+      "pref_rate": 3.0,
+      "tax_type": "0.154",
+      "channel": "영업점",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "국민은행",
+      "product_name": "KB 특★한 적금",
+      "term_months": 6,
+      "base_rate": 2.0,
+      "pref_rate": 4.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "제주은행",
+      "product_name": "퍼스트적금",
+      "term_months": 6,
+      "base_rate": 1.5,
+      "pref_rate": 4.5,
+      "tax_type": "0.154",
+      "channel": "인터넷,스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "주식회사 카카오뱅크",
+      "product_name": "카카오뱅크 한달적금",
+      "term_months": 1,
+      "base_rate": 0.5,
+      "pref_rate": 5.5,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "제주은행",
+      "product_name": "MZ 플랜적금",
+      "term_months": 24,
+      "base_rate": 3.15,
+      "pref_rate": 2.0,
+      "tax_type": "0.154",
+      "channel": "영업점,인터넷,스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "교보SBI저축은행",
+      "product_name": "희망 정기적금",
+      "term_months": 12,
+      "base_rate": 3.6,
+      "pref_rate": 1.5,
+      "tax_type": "0.154",
+      "channel": "영업점",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 저축은행 · 금감원 공시"
+    },
+    {
+      "institution": "주식회사 카카오뱅크",
+      "product_name": "카카오뱅크 AI 목표적금",
+      "term_months": 12,
+      "base_rate": 3.0,
+      "pref_rate": 2.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "토스뱅크 주식회사",
+      "product_name": "토스뱅크 아이 적금",
+      "term_months": 12,
+      "base_rate": 2.5,
+      "pref_rate": 2.5,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    },
+    {
+      "institution": "주식회사 카카오뱅크",
+      "product_name": "카카오뱅크 26주적금",
+      "term_months": 6,
+      "base_rate": 2.0,
+      "pref_rate": 3.0,
+      "tax_type": "0.154",
+      "channel": "스마트폰",
+      "source_url": "https://finlife.fss.or.kr",
+      "verified_note": "적금 · 은행 · 금감원 공시"
+    }
+  ]
+}
