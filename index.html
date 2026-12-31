@@ -2165,6 +2165,12 @@
         <button type="button" class="seg-btn active" data-dfilter="min6m" id="chipMin6m">6개월 이상</button>
         <button type="button" class="seg-btn active" data-dfilter="generalOnly" id="chipGeneralOnly">일반 가입만</button>
         <button type="button" class="seg-btn active" data-dfilter="onlineOnly" id="chipOnlineOnly">비대면만</button>
+        <button type="button" class="seg-btn" data-dfilter="noTricky" id="chipNoTricky" aria-pressed="false">까다로운 우대 제외</button>
+        <div class="seg deal-filter-row" role="group" aria-label="정렬">
+          <span class="deal-filter-label">정렬</span>
+          <button type="button" class="seg-btn active" data-dsort="base" aria-pressed="true">기본금리순</button>
+          <button type="button" class="seg-btn" data-dsort="max" aria-pressed="false">최고금리순</button>
+        </div>
         <div class="seg deal-filter-row" role="group" aria-label="업권">
           <span class="deal-filter-label">업권</span>
           <button type="button" class="seg-btn active" data-dsector="all" aria-pressed="true">전체</button>
@@ -3108,7 +3114,9 @@
       filterGeneralOnly: true,
       filterOnlineOnly: true,
       filterSector: "all",
-      filterType: "all"
+      filterType: "all",
+      dealSort: "base",
+      filterNoTricky: false
     }
   };
 
@@ -4448,6 +4456,7 @@
     return "손익분기 금리 · " + half + "개월 단기(연 " + benchRatePct.toFixed(2) + "%)로 가려면 만기 후 재예치 금리가 연 " + neededLong.toFixed(2) + "% 이상이어야 " + m + "개월보다 이득이에요.";
   }
 
+  var TRICKY_COND_RE = /카드|급여|첫\s*거래/; // '신용카드'는 '카드'에 포함
   var RESTRICTED_RE = /아이|키즈|어린이|아기|청년|군인|장병|국군|임산부|다자녀|신혼|출산|시니어|기초생활|장애인|한부모|외국인|유학생|우대대상|행복|희망|내일채움|도약/;
 
   function isDealRestricted(d) {
@@ -4571,7 +4580,12 @@
     if (c6) c6.classList.toggle("active", state.prefs.filterMin6m !== false);
     if (cg) cg.classList.toggle("active", state.prefs.filterGeneralOnly !== false);
     if (co) co.classList.toggle("active", state.prefs.filterOnlineOnly !== false);
-    [["data-dsector", state.prefs.filterSector], ["data-dtype", state.prefs.filterType]].forEach(function (g) {
+    var ct = document.getElementById("chipNoTricky");
+    if (ct) {
+      ct.classList.toggle("active", state.prefs.filterNoTricky === true);
+      ct.setAttribute("aria-pressed", state.prefs.filterNoTricky === true ? "true" : "false");
+    }
+    [["data-dsector", state.prefs.filterSector], ["data-dtype", state.prefs.filterType], ["data-dsort", state.prefs.dealSort === "max" ? "max" : "base"]].forEach(function (g) {
       document.querySelectorAll("#dealFilterChips [" + g[0] + "]").forEach(function (b) {
         var on = b.getAttribute(g[0]) === (g[1] || "all");
         b.classList.toggle("active", on);
@@ -4659,6 +4673,7 @@
     var onlineOnly = state.prefs.filterOnlineOnly !== false;
     var sectorSel = state.prefs.filterSector || "all";
     var typeSel = state.prefs.filterType || "all";
+    var byMax = state.prefs.dealSort === "max"; // 최고금리순: 순위·세후 금액 모두 우대 포함 금리로 계산
     var scored = [];
     var savedCount = 0;
 
@@ -4669,9 +4684,10 @@
       var baseRate = Math.max(0, Number(d.base_rate !== undefined && d.base_rate !== null ? d.base_rate : (d.rate || 0)) || 0);
       var maxRate = Math.max(baseRate, Number(d.max_rate || baseRate) || baseRate);
       var taxType = normalizeTax(d.tax_type || "세금우대");
+      var calcRate = byMax ? maxRate : baseRate;
       var monthlyBasis = (d.max_limit && Number(d.max_limit) > 0) ? Number(d.max_limit) : 1000000;
-      var ev = evaluateDeal({ monthly: monthlyBasis, months: term, rate: baseRate, taxType: taxType, restricted: false });
-      var afterTaxRate = baseRate * (1 - taxRateOf(taxType));
+      var ev = evaluateDeal({ monthly: monthlyBasis, months: term, rate: calcRate, taxType: taxType, restricted: false });
+      var afterTaxRate = calcRate * (1 - taxRateOf(taxType));
       var tModeS = state.prefs.trendMode || "flat";
       var trendBoostS = tModeS === "down" ? (term >= 12 ? 0.35 : (term <= 6 ? -0.35 : 0)) : (tModeS === "up" ? (term <= 6 ? 0.35 : (term >= 12 ? -0.35 : 0)) : 0);
       savedCount++;
@@ -4704,6 +4720,7 @@
         if (min6 && term < 6) return;
         if (genOnly && restricted) return;
         if (onlineOnly && !isDealOnline(d)) return;
+        if (state.prefs.filterNoTricky === true && TRICKY_COND_RE.test([d.spcl_cnd, d.etc_note, d.note, d.conditions].join(" "))) return;
         var sector = d.sector || (/저축은행/.test(d.institution || "") ? "저축은행" : "은행");
         if (sectorSel !== "all" && sector !== sectorSel) return;
         if (typeSel !== "all" && (d.product_type || "적금") !== typeSel) return;
@@ -4718,9 +4735,10 @@
         var hasLimit = realLimit > 0;
         var monthlyBasis = hasLimit ? Math.min(1000000, realLimit) : 1000000;
         var taxType = normalizeTax(d.tax_type);
-        var ev = evaluateDeal({ monthly: monthlyBasis, months: term, rate: baseRate, taxType: taxType, restricted: restricted });
+        var calcRate = byMax ? maxRate : baseRate;
+        var ev = evaluateDeal({ monthly: monthlyBasis, months: term, rate: calcRate, taxType: taxType, restricted: restricted });
         if (d.product_type === "예금" && !restricted && term >= 6) ev = { level: "fair", badge: "예금", regularNet: ev.regularNet };
-        var afterTaxRate = baseRate * (1 - taxRateOf(taxType));
+        var afterTaxRate = calcRate * (1 - taxRateOf(taxType));
         var tModeL = state.prefs.trendMode || "flat";
         var trendBoostL = tModeL === "down" ? (term >= 12 ? 0.35 : (term <= 6 ? -0.35 : 0)) : (tModeL === "up" ? (term <= 6 ? 0.35 : (term >= 12 ? -0.35 : 0)) : 0);
         scored.push({
@@ -4732,6 +4750,7 @@
           term: term,
           baseRate: baseRate,
           maxRate: maxRate,
+          calcRate: calcRate,
           afterTaxRate: afterTaxRate,
           rankScore: afterTaxRate + trendBoostL + (restricted ? -2.0 : 0),
           hasBase: hasBase,
@@ -4753,7 +4772,7 @@
         return b.afterTaxRate - a.afterTaxRate;
       });
       liveRows.sort(function (a, b) {
-        if (a.hasBase !== b.hasBase) return a.hasBase ? -1 : 1;
+        if (!byMax && a.hasBase !== b.hasBase) return a.hasBase ? -1 : 1;
         if (Math.abs(b.rankScore - a.rankScore) > 0.0001) return b.rankScore - a.rankScore;
         return b.afterTaxRate - a.afterTaxRate;
       });
@@ -4776,7 +4795,7 @@
         var bCls = s.ev.level === "good" ? "badge-good" : (s.ev.level === "caution" ? "badge-caution" : "");
         var coopBadge = s.isSaved ? '<span class="badge badge-coop">단위조합</span>' : '';
         var restBadge = s.restricted ? '<span class="badge">제한 있음</span>' : '';
-        var atTxt = '<span class="deal-aftertax">연 세후 ' + s.afterTaxRate.toFixed(2) + '%</span>';
+        var atTxt = '<span class="deal-aftertax">' + (byMax ? '우대 포함 ' : '') + '연 세후 ' + s.afterTaxRate.toFixed(2) + '%</span>';
         var rateLine = s.isSaved
           ? (atTxt + " · 연 " + s.baseRate.toFixed(2) + "%")
           : (s.hasBase
@@ -4790,7 +4809,7 @@
           : ("월 100만 가정 · 세후 +" + fmtMan(s.ev.regularNet) + " · 실수령 " + fmtMan(maturityNet));
         if (isDeposit) {
           var depAmt = s.hasLimit ? Math.min(10000000, Number(s.raw.max_limit)) : 10000000;
-          var depNet = Math.round(depAmt * (s.baseRate / 100) * (s.term / 12) * (1 - taxRateOf(s.taxType)));
+          var depNet = Math.round(depAmt * (s.calcRate / 100) * (s.term / 12) * (1 - taxRateOf(s.taxType)));
           netLabel = "예치 " + fmtMan(depAmt) + " 가정 · 세후 +" + fmtMan(depNet) + " · 실수령 " + fmtMan(depAmt + depNet);
         }
         var isOpen = state.expandedDealKey === s.key;
@@ -5531,14 +5550,16 @@
     if (pNextBtn) pNextBtn.addEventListener("click", function () { switchTab("todo"); });
     document.getElementById("refreshDealsBtn").addEventListener("click", function () { state.dealsVisibleCount = 20; fetchLiveDeals(true); });
     document.getElementById("dealFilterChips").addEventListener("click", function (e) {
-      var chip = e.target.closest("[data-dfilter], [data-dsector], [data-dtype]");
+      var chip = e.target.closest("[data-dfilter], [data-dsector], [data-dtype], [data-dsort]");
       if (!chip) return;
       if (chip.hasAttribute("data-dsector")) state.prefs.filterSector = chip.getAttribute("data-dsector");
       if (chip.hasAttribute("data-dtype")) state.prefs.filterType = chip.getAttribute("data-dtype");
+      if (chip.hasAttribute("data-dsort")) state.prefs.dealSort = chip.getAttribute("data-dsort");
       var key = chip.getAttribute("data-dfilter");
       if (key === "min6m") state.prefs.filterMin6m = !(state.prefs.filterMin6m !== false);
       if (key === "generalOnly") state.prefs.filterGeneralOnly = !(state.prefs.filterGeneralOnly !== false);
       if (key === "onlineOnly") state.prefs.filterOnlineOnly = !(state.prefs.filterOnlineOnly !== false);
+      if (key === "noTricky") state.prefs.filterNoTricky = !(state.prefs.filterNoTricky === true);
       state.dealsVisibleCount = 20;
       state.expandedDealKey = "";
       saveState();
