@@ -4648,13 +4648,38 @@
   }
 
   /* ② 날짜별 할 일 실행 체크리스트 */
+  // 주말과 날짜가 고정된 휴일만 건너뜀 (설·추석·대체·임시공휴일은 반영하지 않음)
+  var FIXED_HOLIDAYS = ["01-01", "03-01", "05-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"];
+
+  function prevBusinessDay(iso) {
+    var d = parseDateISO(iso);
+    if (!d) return "";
+    var out;
+    do {
+      d.setDate(d.getDate() - 1);
+      out = fmtDateISO(d);
+    } while (isWeekendISO(out) || FIXED_HOLIDAYS.indexOf(out.slice(5)) !== -1);
+    return out;
+  }
+
+  /* 지연만기가 따로 있는 계좌: 최초만기 직전 영업일에 확인 */
+  function firstCheckStep(title, firstIso) {
+    var date = prevBusinessDay(firstIso);
+    if (!date) return null;
+    var mat = parseDateISO(firstIso);
+    var days = Math.round((mat.getTime() - parseDateISO(date).getTime()) / 86400000);
+    var when = days === 1 ? "내일" : (mat.getMonth() + 1) + "/" + mat.getDate() + "·" + "일월화수목금토".charAt(mat.getDay());
+    return { date: date, text: title + " 최초만기 확인 (" + when + " 최초만기 · 자동해지/실제 지연만기일 확인)" };
+  }
+
   function buildTodoGroups() {
     var groups = {};
     function pushStep(date, kind, id, text, amt) {
       if (!date) return;
       if (!groups[date]) groups[date] = { kind: kind, steps: [], rollItems: [] };
       if (kind === "delay" && groups[date].kind !== "delay") groups[date].kind = "delay";
-      else if (kind === "first" && groups[date].kind === "deposit") groups[date].kind = "first";
+      else if (kind === "first" && (groups[date].kind === "deposit" || groups[date].kind === "precheck")) groups[date].kind = "first";
+      else if (kind === "precheck" && groups[date].kind === "deposit") groups[date].kind = "precheck";
       groups[date].steps.push({ id: id, text: text, amt: amt || 0 });
     }
 
@@ -4675,7 +4700,8 @@
 
       if (x.firstMaturity) {
         if (x.delayMaturity) {
-          pushStep(x.firstMaturity, "first", x.id + ":fchk", title + " 최초만기 확인 (지연만기 대기)", matAmt);
+          var chk = firstCheckStep(title, x.firstMaturity);
+          if (chk) pushStep(chk.date, "precheck", x.id + ":fchk", chk.text, matAmt);
         } else {
           pushStep(x.firstMaturity, "first", x.id + ":fclose", title + " 해지", matAmt);
           if (!groups[x.firstMaturity].rollItems.some(function (r) { return r.id === x.id; })) groups[x.firstMaturity].rollItems.push({ id: x.id, label: title });
@@ -4722,8 +4748,8 @@
       });
       if (pending.length === 0) return;
       activeStepCount += pending.length;
-      var cls = g.kind === "delay" ? "is-delay" : (g.kind === "first" ? "is-first" : "");
-      var tag = g.kind === "delay" ? "지연만기" : (g.kind === "first" ? "최초만기" : "선납이연 납입");
+      var cls = g.kind === "delay" ? "is-delay" : (g.kind === "first" || g.kind === "precheck" ? "is-first" : "");
+      var tag = g.kind === "delay" ? "지연만기" : (g.kind === "first" ? "최초만기" : (g.kind === "precheck" ? "만기 전 확인" : "선납이연 납입"));
       var rows = pending.map(function (st, idx) {
         return (
           '<label class="check-row">' +
