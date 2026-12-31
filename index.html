@@ -1938,6 +1938,43 @@
     #pastePreviewWrap td:nth-child(5)::before { content: "지연만기"; }
     #pastePreviewWrap td:nth-child(6)::before { content: "과세"; }
   }
+  /* 특판: 압축 헤더 · pill 칩 · 세그먼트 · 미니 카드 */
+  .deals-head { margin-bottom: 8px; min-width: 0; }
+  .deals-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .deals-head .deals-refresh { min-height: 28px; height: 28px; padding: 0 10px; font-size: 12px; border-radius: 999px; flex: 0 0 auto; }
+  #dealsStatus { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .deals-help { font-size: 11.5px; color: var(--text-muted); }
+  .deals-help summary { cursor: pointer; width: fit-content; }
+  .deals-help > div { margin-top: 4px; }
+
+  .deal-filters { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+  .chip-bar { display: flex; gap: 6px; overflow-x: auto; min-width: 0; max-width: 100%; scrollbar-width: none; }
+  .chip-bar::-webkit-scrollbar { display: none; }
+  .deal-filters .seg-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 30px; min-height: 30px; padding: 0 10px; font-size: 12px; border: 0; }
+  .chip-bar .seg-btn { border-radius: 999px; background: #f1f5f9; }
+  .chip-bar .seg-btn.active { background: var(--accent); color: #fff; }
+  .segctl-line { display: flex; flex-wrap: wrap; gap: 6px; }
+  .segctl { display: flex; flex: 1 1 auto; gap: 2px; padding: 2px; background: #f1f5f9; border-radius: 9px; }
+  .segctl .seg-btn { flex: 1 0 auto; height: 28px; min-height: 28px; padding: 0 7px; border-radius: 7px; background: transparent; color: var(--text-sub); }
+  .segctl .seg-btn.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); }
+
+  #liveDealsList { display: flex; flex-direction: column; gap: 8px; }
+  #liveDealsList .deal-row-wrap { border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; overflow: hidden; }
+  #liveDealsList .deal-item { border-bottom: none; padding: 9px 10px; }
+  #liveDealsList .deals-more-btn { margin-top: 0; }
+
+  /* 장부 · 할 일 목록 선 */
+  #panelLedger table.ledger th, #panelLedger table.ledger td, #panelLedger .table-wrap, #panelLedger #ledgerTableWrap tr,
+  #panelLedger .sb-row, #panelLedger .completed-wrap, #panelLedger .completed-list, #panelLedger .completed-row,
+  #panelTodo .date-group, #panelTodo .date-group-head, #panelTodo .check-row,
+  #panelTodo .completed-wrap, #panelTodo .completed-list { border-color: var(--line-strong); }
+
+  @media (max-width: 640px) {
+    #panelDeals .card:first-child { padding: 12px 10px; }
+    #liveDealsList .deal-item { gap: 2px; }
+    #liveDealsList .deal-meta { margin-top: 0; }
+    #liveDealsList .deal-right { margin-top: 2px; padding-top: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -2245,38 +2282,42 @@
   <!-- ④ 특판 비교 -->
   <section class="panel" id="panelDeals" role="tabpanel" aria-labelledby="tabDeals">
     <div class="card">
-      <div class="card-head">
-        <div>
+      <div class="deals-head">
+        <div class="deals-head-row">
           <h2 class="card-title">1. 오늘 금리 (연 세후 순)</h2>
-          <span class="card-sub" id="dealsStatus">확인 중</span>
-          <div class="card-sub" style="margin-top:2px;">남는 자금이 쉬지 않게 연 세후 금리가 높은 순으로 먼저 고르세요 · 은행·저축은행·신협·NH 농축협·새마을금고 자동 수집 기준 (수협·산림조합·최종 우대 조건은 아래 공식 포털 확인)</div>
+          <button type="button" class="btn btn-sm deals-refresh" id="refreshDealsBtn">새로고침</button>
         </div>
-        <button type="button" class="btn btn-sm" id="refreshDealsBtn">새로고침</button>
+        <span class="card-sub" id="dealsStatus">확인 중</span>
+        <details class="deals-help">
+          <summary>자동 수집 안내</summary>
+          <div>남는 자금이 쉬지 않게 연 세후 금리가 높은 순으로 먼저 고르세요 · 은행·저축은행·신협·NH 농축협·새마을금고 자동 수집 기준 (수협·산림조합·최종 우대 조건은 아래 공식 포털 확인)</div>
+        </details>
       </div>
       <div class="deal-filters" id="dealFilterChips">
-        <button type="button" class="seg-btn active" data-dfilter="min6m" id="chipMin6m">6개월 이상</button>
-        <button type="button" class="seg-btn active" data-dfilter="generalOnly" id="chipGeneralOnly">일반 가입만</button>
-        <button type="button" class="seg-btn active" data-dfilter="onlineOnly" id="chipOnlineOnly">비대면만</button>
-        <button type="button" class="seg-btn" data-dfilter="noTricky" id="chipNoTricky" aria-pressed="false">까다로운 우대 제외</button>
-        <div class="seg deal-filter-row" role="group" aria-label="정렬">
-          <span class="deal-filter-label">정렬</span>
-          <button type="button" class="seg-btn active" data-dsort="base" aria-pressed="true">기본금리순</button>
-          <button type="button" class="seg-btn" data-dsort="max" aria-pressed="false">최고금리순</button>
-        </div>
-        <div class="seg deal-filter-row" role="group" aria-label="업권">
-          <span class="deal-filter-label">업권</span>
-          <button type="button" class="seg-btn active" data-dsector="all" aria-pressed="true">전체</button>
-          <button type="button" class="seg-btn" data-dsector="은행" aria-pressed="false">은행</button>
-          <button type="button" class="seg-btn" data-dsector="저축은행" aria-pressed="false">저축은행</button>
-          <button type="button" class="seg-btn" data-dsector="신협" aria-pressed="false">신협</button>
-          <button type="button" class="seg-btn" data-dsector="NH농축협" aria-pressed="false">NH 농축협</button>
-          <button type="button" class="seg-btn" data-dsector="새마을금고" aria-pressed="false">새마을금고</button>
-        </div>
-        <div class="seg deal-filter-row" role="group" aria-label="유형">
-          <span class="deal-filter-label">유형</span>
-          <button type="button" class="seg-btn active" data-dtype="all" aria-pressed="true">전체</button>
-          <button type="button" class="seg-btn" data-dtype="적금" aria-pressed="false">적금</button>
-          <button type="button" class="seg-btn" data-dtype="예금" aria-pressed="false">예금</button>
+          <div class="chip-bar" role="group" aria-label="조건">
+            <button type="button" class="seg-btn active" data-dfilter="min6m" id="chipMin6m">6개월 이상</button>
+            <button type="button" class="seg-btn active" data-dfilter="generalOnly" id="chipGeneralOnly">일반 가입만</button>
+            <button type="button" class="seg-btn active" data-dfilter="onlineOnly" id="chipOnlineOnly">비대면만</button>
+            <button type="button" class="seg-btn" data-dfilter="noTricky" id="chipNoTricky" aria-pressed="false">까다로운 우대 제외</button>
+          </div>
+          <div class="chip-bar" role="group" aria-label="업권">
+            <button type="button" class="seg-btn active" data-dsector="all" aria-pressed="true">전체</button>
+            <button type="button" class="seg-btn" data-dsector="은행" aria-pressed="false">은행</button>
+            <button type="button" class="seg-btn" data-dsector="저축은행" aria-pressed="false">저축은행</button>
+            <button type="button" class="seg-btn" data-dsector="신협" aria-pressed="false">신협</button>
+            <button type="button" class="seg-btn" data-dsector="NH농축협" aria-pressed="false">NH 농축협</button>
+            <button type="button" class="seg-btn" data-dsector="새마을금고" aria-pressed="false">새마을금고</button>
+          </div>
+        <div class="segctl-line">
+          <div class="segctl" role="group" aria-label="유형">
+            <button type="button" class="seg-btn active" data-dtype="all" aria-pressed="true">전체</button>
+            <button type="button" class="seg-btn" data-dtype="적금" aria-pressed="false">적금</button>
+            <button type="button" class="seg-btn" data-dtype="예금" aria-pressed="false">예금</button>
+          </div>
+          <div class="segctl" role="group" aria-label="정렬">
+            <button type="button" class="seg-btn active" data-dsort="base" aria-pressed="true">기본금리순</button>
+            <button type="button" class="seg-btn" data-dsort="max" aria-pressed="false">최고금리순</button>
+          </div>
         </div>
       </div>
       <div id="liveDealsList"></div>
@@ -5370,11 +5411,11 @@
       var remainingLive = Math.max(0, liveRows.length - shownLive.length);
       var visibleRows = savedRows.concat(shownLive);
 
-      var dateLabel = state.dealsUpdatedAt ? ("오늘 금리 (" + String(state.dealsUpdatedAt).slice(0, 10) + ")") : "오늘 금리";
+      var dateLabel = state.dealsUpdatedAt ? String(state.dealsUpdatedAt).slice(0, 10) : "오늘 금리";
       var savedSuffix = savedCount > 0 ? (" · 단위조합 " + savedCount + "건 고정") : "";
       if (state.dealsMode === "live" && state.deals.length > 0) {
         stEl.textContent = liveRows.length > shownLive.length
-          ? (dateLabel + " · 상위 " + shownLive.length + "건 표시 (전체 " + liveRows.length + "건)" + savedSuffix)
+          ? (dateLabel + " · 상위 " + shownLive.length + "건 / 전체 " + liveRows.length + "건" + savedSuffix)
           : (dateLabel + " · " + liveRows.length + "건 표시" + savedSuffix);
       } else {
         stEl.textContent = "단위조합 저장 " + savedCount + "건";
