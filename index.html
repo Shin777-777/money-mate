@@ -2904,7 +2904,7 @@
         var step3Html = "";
         if (topDeal) {
           var dName = formatAssetTitle(topDeal.d.institution || "", topDeal.d.product_name || topDeal.d.name || "") || "비대면 특판";
-          var basisAmt = leftover > 0 ? leftover : (Number(topDeal.d.max_limit) || 1000000);
+          var basisAmt = leftover > 0 ? leftover : (topDeal.d.product_type === "예금" ? 10000000 : (Number(topDeal.d.max_limit) || 1000000));
           var extraVsGen = Math.round(basisAmt * Math.max(0, topDeal.netRate - 2.5 * (1 - 0.154)) / 100 * (topDeal.term / 12));
           step3Html =
             '<div class="alloc-step">' +
@@ -3637,7 +3637,7 @@
       });
     });
     state.deals.forEach(function (d) {
-      if (isDealRestricted(d) || !isDealOnline(d)) return;
+      if (isDealRestricted(d) || !isDealOnline(d) || d.base_rate === null) return;
       var term = Math.max(1, Number(d.term_months || d.months) || 12);
       if (term < 6) return;
       var r = Number(d.base_rate !== undefined && d.base_rate !== null && d.base_rate !== "" ? d.base_rate : (d.rate || d.max_rate || 0));
@@ -4686,6 +4686,7 @@
         var monthlyBasis = hasLimit ? Math.min(1000000, realLimit) : 1000000;
         var taxType = normalizeTax(d.tax_type);
         var ev = evaluateDeal({ monthly: monthlyBasis, months: term, rate: baseRate, taxType: taxType, restricted: restricted });
+        if (d.product_type === "예금" && !restricted && term >= 6) ev = { level: "fair", badge: "예금", regularNet: ev.regularNet };
         var afterTaxRate = baseRate * (1 - taxRateOf(taxType));
         var tModeL = state.prefs.trendMode || "flat";
         var trendBoostL = tModeL === "down" ? (term >= 12 ? 0.35 : (term <= 6 ? -0.35 : 0)) : (tModeL === "up" ? (term <= 6 ? 0.35 : (term >= 12 ? -0.35 : 0)) : 0);
@@ -4719,6 +4720,7 @@
         return b.afterTaxRate - a.afterTaxRate;
       });
       liveRows.sort(function (a, b) {
+        if (a.hasBase !== b.hasBase) return a.hasBase ? -1 : 1;
         if (Math.abs(b.rankScore - a.rankScore) > 0.0001) return b.rankScore - a.rankScore;
         return b.afterTaxRate - a.afterTaxRate;
       });
@@ -4746,12 +4748,18 @@
           ? (atTxt + " · 연 " + s.baseRate.toFixed(2) + "%")
           : (s.hasBase
             ? (atTxt + " · 기본 " + s.baseRate.toFixed(2) + "% (최고 " + s.maxRate.toFixed(2) + "%)")
-            : (atTxt + " · 최고 " + s.maxRate.toFixed(2) + "%"));
+            : (atTxt + (s.raw.sector === "NH농축협" ? " · 최고금리 기준 " : " · 최고 ") + s.maxRate.toFixed(2) + "%"));
+        var isDeposit = s.raw.product_type === "예금";
         var netBasisShort = fmtMan(s.monthlyBasis).replace(/ 원$/, "");
         var maturityNet = s.monthlyBasis * s.term + s.ev.regularNet;
         var netLabel = s.hasLimit
           ? ("월 " + netBasisShort + " · 세후 +" + fmtMan(s.ev.regularNet) + " · 실수령 " + fmtMan(maturityNet))
           : ("월 100만 가정 · 세후 +" + fmtMan(s.ev.regularNet) + " · 실수령 " + fmtMan(maturityNet));
+        if (isDeposit) {
+          var depAmt = s.hasLimit ? Math.min(10000000, Number(s.raw.max_limit)) : 10000000;
+          var depNet = Math.round(depAmt * (s.baseRate / 100) * (s.term / 12) * (1 - taxRateOf(s.taxType)));
+          netLabel = "예치 " + fmtMan(depAmt) + " 가정 · 세후 +" + fmtMan(depNet) + " · 실수령 " + fmtMan(depAmt + depNet);
+        }
         var isOpen = state.expandedDealKey === s.key;
         var detailHtml = "";
         if (isOpen) {
@@ -5522,7 +5530,7 @@
         document.getElementById("promoMonths").value = Number(dp.term_months) || 12;
         document.getElementById("promoRate").value = Number(dp.base_rate !== undefined && dp.base_rate !== null ? dp.base_rate : (dp.rate || dp.max_rate || dp.pref_rate || 0));
         document.getElementById("promoTax").value = normalizeTax(dp.tax_type);
-        if (dp.max_limit && Number(dp.max_limit) > 0) {
+        if (dp.product_type !== "예금" && dp.max_limit && Number(dp.max_limit) > 0) {
           document.getElementById("promoMonthly").value = Number(dp.max_limit);
           document.getElementById("promoMonthlyHint").textContent = formatKoreanKRW(Number(dp.max_limit), true);
         }
@@ -5839,7 +5847,7 @@
         document.getElementById("promoMonths").value = Number(dp.term_months) || 12;
         document.getElementById("promoRate").value = Number(dp.base_rate !== undefined && dp.base_rate !== null ? dp.base_rate : (dp.rate || dp.max_rate || dp.pref_rate || 0));
         document.getElementById("promoTax").value = normalizeTax(dp.tax_type);
-        if (dp.max_limit && Number(dp.max_limit) > 0) {
+        if (dp.product_type !== "예금" && dp.max_limit && Number(dp.max_limit) > 0) {
           document.getElementById("promoMonthly").value = Number(dp.max_limit);
           document.getElementById("promoMonthlyHint").textContent = formatKoreanKRW(Number(dp.max_limit), true);
         }

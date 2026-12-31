@@ -12,6 +12,7 @@ permissions:
 jobs:
   fetch-deals:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -22,7 +23,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Fetch FinLife public rates
+      - name: Fetch public rates (bank, savings bank, cooperatives)
         env:
           FINLIFE_API_KEY: ${{ secrets.FINLIFE_API_KEY }}
         run: python scripts/fetch_deals.py
