@@ -3669,6 +3669,52 @@
     return installment;
   }
 
+  /* 납입 일정 [{month, amount}] (가입월 = 0). balanceMonths와 같은 가정 */
+  function depositSchedule(item, elapsed) {
+    var total = Math.max(0, Number(item.amount) || 0);
+    var n = Math.max(1, Math.round(Number(item.termMonths) || 12));
+    var monthly = Math.max(0, Number(item.monthly) || 0);
+    if (monthly > 0 && monthly >= total) return [{ month: 0, amount: total }];
+    var list = [];
+    if (item.scheduleType === "monthly") {
+      for (var k = 0; k < n; k++) list.push({ month: k, amount: total / n });
+      return list;
+    }
+    var mid = Math.floor(n / 2);
+    if (item.scheduleType === "custom" && item.customSplit) {
+      var cs = item.customSplit;
+      var a = parseSplitPart(cs.init, monthly).amount;
+      var b = parseSplitPart(cs.mid, monthly).amount;
+      var c = parseSplitPart(cs.last, monthly).amount;
+      if (a + b + c > 0 && Math.abs(a + b + c - total) <= total * 0.01) {
+        return [{ month: 0, amount: a }, { month: mid, amount: b }, { month: n - 1, amount: c }]
+          .filter(function (d) { return d.amount > 0; });
+      }
+    }
+    var first = Math.min(total, monthly > 0 ? monthly : total / n);
+    // 완납 표시된 계좌는 목돈이 이미 들어가 있다
+    var lumpAt = item.fullyPaid ? Math.min(mid, elapsed) : mid;
+    return [{ month: 0, amount: first }, { month: lumpAt, amount: total - first }];
+  }
+
+  /* 갈아타기: 지금까지 낸 돈은 중도해지해 새 상품에 넣고, 남은 회차는 예정일에 새 상품에 넣는다.
+     stayNet은 장부의 만기 세후 이자. rate 값들은 세후 연 %. */
+  function compareSwitch(item, elapsed, stayNet, exitNetPct, newNetPct) {
+    var n = Math.max(1, Math.round(Number(item.termMonths) || 12));
+    var e = Math.max(0, Math.min(n, elapsed));
+    var full = 0, held = 0, moved = 0;
+    depositSchedule(item, e).forEach(function (d) {
+      full += d.amount * (n - d.month);
+      held += d.amount * Math.max(0, e - d.month);
+      moved += d.amount * (n - Math.max(e, d.month));
+    });
+    if (!(full > 0)) return { penalty: 0, netDiff: 0 };
+    var curNetPct = stayNet * 12 * 100 / full;
+    var penalty = held * Math.max(0, curNetPct - exitNetPct) / 100 / 12;
+    var gain = moved * (newNetPct - curNetPct) / 100 / 12;
+    return { penalty: Math.round(penalty), netDiff: Math.round(gain - penalty) };
+  }
+
   /* 선납이연 비율 비교. 적금 이자는 모두 같고, 대기 자금 이자만 다르다.
      한 번에 몰아 내는 돈은 납입일까지 예금(기간 확정), 매달 나가는 돈은 파킹으로 본다. */
   function compareRatios(o) {
@@ -3916,35 +3962,24 @@
   }
 
   function calcSwitchAnalysis(item, topDeal, exitRatePct) {
-    var amt = Math.max(0, Number(item.amount) || 0);
-    var curRate = Math.max(0, Number(item.rate) || 0);
     var curTax = taxRateOf(normalizeTax(item.taxType));
     var exitPct = Math.max(0, Number(exitRatePct) || 0);
     var today = new Date();
     today.setHours(0, 0, 0, 0);
-    var matIso = item.delayMaturity || item.firstMaturity || "";
-    var matDt = parseDateISO(matIso);
-    var termDays = Math.max(30, Math.round((Number(item.termMonths) || 12) * 30.4375));
+    var matDt = parseDateISO(item.delayMaturity || item.firstMaturity || "");
+    var months = Math.max(1, Math.round(Number(item.termMonths) || 12));
+    var termDays = Math.max(30, Math.round(months * 30.4375));
     var remDays = matDt ? Math.max(15, Math.min(termDays, Math.round((matDt.getTime() - today.getTime()) / 86400000))) : Math.round(termDays / 2);
-    var elapsedDays = Math.max(0, termDays - remDays);
-    var elapsedFrac = elapsedDays / 365;
-    var remFrac = remDays / 365;
-
-    var curNetRate = (curRate / 100) * (1 - curTax);
-    var exitNetRate = (exitPct / 100) * (1 - curTax);
-    var topNetRate = (Math.max(0, Number(topDeal.rate) || 0) / 100) * (1 - taxRateOf(normalizeTax(topDeal.taxType)));
-
-    var stayRemInt = amt * curNetRate * remFrac;
-    var exitPenalty = amt * Math.max(0, curNetRate - exitNetRate) * elapsedFrac;
-    var newRemInt = amt * topNetRate * remFrac;
-    var netDiff = Math.round((newRemInt - exitPenalty) - stayRemInt);
+    var res = compareSwitch(item, months * (1 - remDays / termDays), calcAnnualInterest(item).net,
+      exitPct * (1 - curTax),
+      Math.max(0, Number(topDeal.rate) || 0) * (1 - taxRateOf(normalizeTax(topDeal.taxType))));
 
     return {
       remDays: remDays,
-      elapsedDays: elapsedDays,
-      penalty: Math.round(exitPenalty),
-      netDiff: netDiff,
-      betterToSwitch: netDiff > 0,
+      elapsedDays: Math.max(0, termDays - remDays),
+      penalty: res.penalty,
+      netDiff: res.netDiff,
+      betterToSwitch: res.netDiff > 0,
       topDeal: topDeal
     };
   }
@@ -5217,6 +5252,7 @@
 
   function renderLiveDeals() {
     renderBridge();
+    renderDealsSwitchPanel();
     renderDealFilterChips();
     var stEl = document.getElementById("dealsStatus");
     var listEl = document.getElementById("liveDealsList");
@@ -5541,6 +5577,14 @@
       scheduleType: document.getElementById("editSchedule").value,
       customSplit: document.getElementById("editSchedule").value === "custom" ? readCustomSplit("edit") : null
     };
+    var saved = state.items.find(function (x) { return x.id === document.getElementById("editId").value; });
+    if (saved && Number(saved.amount) === Number(draft.amount) && Number(saved.rate) === Number(draft.rate)) {
+      draft.expectedInterest = saved.expectedInterest;
+      draft.maturityTotal = saved.maturityTotal;
+    }
+    draft.firstMaturity = document.getElementById("editFirstMat").value;
+    draft.delayMaturity = document.getElementById("editDelayMat").value;
+    draft.fullyPaid = document.getElementById("editFullyPaid").checked;
     var ret = calcAnnualInterest(draft);
     document.getElementById("editPreviewNet").textContent = fmtWon(ret.net);
     var eaHint = document.getElementById("editAmountHint");
@@ -5589,14 +5633,7 @@
         var top = getTopOnlineDeal();
         var exitInp = document.getElementById("editEarlyExitRate");
         var exitRate = exitInp ? (Number(exitInp.value) || 0) : 0.3;
-        var res = calcSwitchAnalysis({
-          amount: amtVal,
-          rate: document.getElementById("editRate").value,
-          taxType: document.getElementById("editTax").value,
-          termMonths: document.getElementById("editTermMonths").value,
-          firstMaturity: document.getElementById("editFirstMat").value,
-          delayMaturity: document.getElementById("editDelayMat").value
-        }, top, exitRate);
+        var res = calcSwitchAnalysis(draft, top, exitRate);
         swSub.textContent = res.betterToSwitch ? ("+" + fmtMan(res.netDiff) + " 이득") : "그대로 유지 유리";
         swSub.className = "clean-summary-sub num " + (res.betterToSwitch ? "good" : "");
         if (swDesc) swDesc.textContent = "남은 기간 약 " + res.remDays + "일 · 비교 대상: " + top.name + " (연 " + top.rate.toFixed(2) + "%)";
@@ -6268,7 +6305,7 @@
         }
       });
     });
-    ["editAmount", "editRate", "editTax", "editTermMonths", "editMonthly", "editSchedule", "editCustomInit", "editCustomMid", "editCustomLast", "editCustomNote"].forEach(function (id) {
+    ["editAmount", "editRate", "editTax", "editTermMonths", "editMonthly", "editSchedule", "editCustomInit", "editCustomMid", "editCustomLast", "editCustomNote", "editFirstMat", "editDelayMat", "editFullyPaid"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", updateModalPreview);
       document.getElementById(id).addEventListener("change", updateModalPreview);
     });
