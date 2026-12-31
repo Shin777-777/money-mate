@@ -526,6 +526,9 @@
     color: #FFFFFF;
   }
 
+  .deal-filter-row { flex-basis: 100%; align-items: center; }
+  .deal-filter-label { font-size: 12px; color: var(--text-sub); min-width: 28px; }
+
   /* Forms */
   .form-grid {
     display: grid;
@@ -2162,6 +2165,21 @@
         <button type="button" class="seg-btn active" data-dfilter="min6m" id="chipMin6m">6개월 이상</button>
         <button type="button" class="seg-btn active" data-dfilter="generalOnly" id="chipGeneralOnly">일반 가입만</button>
         <button type="button" class="seg-btn active" data-dfilter="onlineOnly" id="chipOnlineOnly">비대면만</button>
+        <div class="seg deal-filter-row" role="group" aria-label="업권">
+          <span class="deal-filter-label">업권</span>
+          <button type="button" class="seg-btn active" data-dsector="all" aria-pressed="true">전체</button>
+          <button type="button" class="seg-btn" data-dsector="은행" aria-pressed="false">은행</button>
+          <button type="button" class="seg-btn" data-dsector="저축은행" aria-pressed="false">저축은행</button>
+          <button type="button" class="seg-btn" data-dsector="신협" aria-pressed="false">신협</button>
+          <button type="button" class="seg-btn" data-dsector="NH농축협" aria-pressed="false">NH 농축협</button>
+          <button type="button" class="seg-btn" data-dsector="새마을금고" aria-pressed="false">새마을금고</button>
+        </div>
+        <div class="seg deal-filter-row" role="group" aria-label="유형">
+          <span class="deal-filter-label">유형</span>
+          <button type="button" class="seg-btn active" data-dtype="all" aria-pressed="true">전체</button>
+          <button type="button" class="seg-btn" data-dtype="적금" aria-pressed="false">적금</button>
+          <button type="button" class="seg-btn" data-dtype="예금" aria-pressed="false">예금</button>
+        </div>
       </div>
       <div id="liveDealsList"></div>
       <details class="clean-details" id="dealsSwitchWrap" style="margin-top:12px;">
@@ -3088,7 +3106,9 @@
       earlyExitRate: 0.3,
       filterMin6m: true,
       filterGeneralOnly: true,
-      filterOnlineOnly: true
+      filterOnlineOnly: true,
+      filterSector: "all",
+      filterType: "all"
     }
   };
 
@@ -4551,6 +4571,13 @@
     if (c6) c6.classList.toggle("active", state.prefs.filterMin6m !== false);
     if (cg) cg.classList.toggle("active", state.prefs.filterGeneralOnly !== false);
     if (co) co.classList.toggle("active", state.prefs.filterOnlineOnly !== false);
+    [["data-dsector", state.prefs.filterSector], ["data-dtype", state.prefs.filterType]].forEach(function (g) {
+      document.querySelectorAll("#dealFilterChips [" + g[0] + "]").forEach(function (b) {
+        var on = b.getAttribute(g[0]) === (g[1] || "all");
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
   }
 
   function upsertSavedDeal(entry) {
@@ -4630,10 +4657,13 @@
     var min6 = state.prefs.filterMin6m !== false;
     var genOnly = state.prefs.filterGeneralOnly !== false;
     var onlineOnly = state.prefs.filterOnlineOnly !== false;
+    var sectorSel = state.prefs.filterSector || "all";
+    var typeSel = state.prefs.filterType || "all";
     var scored = [];
     var savedCount = 0;
 
-    state.savedDeals.forEach(function (d) {
+    // 직접 저장한 특판은 업권·유형 정보가 없어 '전체'에서만 표시
+    (sectorSel === "all" && typeSel === "all" ? state.savedDeals : []).forEach(function (d) {
       var name = String(d.product_name || d.name || "단위조합 특판").trim();
       var term = Math.max(1, Number(d.term_months) || 12);
       var baseRate = Math.max(0, Number(d.base_rate !== undefined && d.base_rate !== null ? d.base_rate : (d.rate || 0)) || 0);
@@ -4674,6 +4704,9 @@
         if (min6 && term < 6) return;
         if (genOnly && restricted) return;
         if (onlineOnly && !isDealOnline(d)) return;
+        var sector = d.sector || (/저축은행/.test(d.institution || "") ? "저축은행" : "은행");
+        if (sectorSel !== "all" && sector !== sectorSel) return;
+        if (typeSel !== "all" && (d.product_type || "적금") !== typeSel) return;
 
         var hasBase = d.base_rate !== undefined && d.base_rate !== null && d.base_rate !== "";
         var baseRate = hasBase ? Number(d.base_rate) : (d.rate !== undefined && d.rate !== null ? Number(d.rate) : Number(d.pref_rate || d.max_rate || 0));
@@ -4816,7 +4849,8 @@
     if (state.dealsMode === "live" && state.deals.length > 0) {
       var dateLbl = state.dealsUpdatedAt ? ("오늘 금리 (" + String(state.dealsUpdatedAt).slice(0, 10) + ")") : "오늘 금리";
       stEl.textContent = dateLbl + " · 0건 표시";
-      listEl.innerHTML = '<div class="feed-note">조건에 맞는 상품이 없습니다 · 위 필터를 조정해 보세요.</div>';
+      listEl.innerHTML = '<div class="feed-note">조건에 맞는 상품이 없습니다 · 위 필터를 조정해 보세요.' +
+        (sectorSel === "새마을금고" ? " 새마을금고는 '일반 가입만'과 '비대면만'을 끄면 보입니다." : "") + '</div>';
       return;
     }
 
@@ -5497,8 +5531,10 @@
     if (pNextBtn) pNextBtn.addEventListener("click", function () { switchTab("todo"); });
     document.getElementById("refreshDealsBtn").addEventListener("click", function () { state.dealsVisibleCount = 20; fetchLiveDeals(true); });
     document.getElementById("dealFilterChips").addEventListener("click", function (e) {
-      var chip = e.target.closest("[data-dfilter]");
+      var chip = e.target.closest("[data-dfilter], [data-dsector], [data-dtype]");
       if (!chip) return;
+      if (chip.hasAttribute("data-dsector")) state.prefs.filterSector = chip.getAttribute("data-dsector");
+      if (chip.hasAttribute("data-dtype")) state.prefs.filterType = chip.getAttribute("data-dtype");
       var key = chip.getAttribute("data-dfilter");
       if (key === "min6m") state.prefs.filterMin6m = !(state.prefs.filterMin6m !== false);
       if (key === "generalOnly") state.prefs.filterGeneralOnly = !(state.prefs.filterGeneralOnly !== false);
