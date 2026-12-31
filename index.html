@@ -106,18 +106,10 @@
     white-space: nowrap;
   }
 
-  .total-chip-sub { color: var(--text-sub); }
   .principal-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
   .principal-cell { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0; }
   .principal-val { font-size: 18px; font-weight: 800; }
   .principal-cell .profit-sub { white-space: normal; }
-  .total-chip {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-
   .header-actions {
     display: flex;
     align-items: center;
@@ -2002,8 +1994,6 @@
   <header class="header">
     <div class="title-wrap">
       <h1 class="title">선납이연 장부</h1>
-      <span class="total-chip num" id="headerPaid">기납입 0원</span>
-      <span class="total-chip total-chip-sub num" id="headerTotal">계약 0원</span>
       <span class="header-int-chip num" id="headerNetInt"></span>
     </div>
     <div class="header-actions">
@@ -3036,7 +3026,7 @@
       return (
         '<div class="sb-row">' +
           '<div class="sb-left">' +
-            '<div class="sb-title"><span class="num" style="color:' + (x.delayMaturity ? "#1E3A5F" : "#B45309") + '; margin-right:6px;">' + escapeHtml(n.payDate ? formatDateWithDow(n.payDate) : "-") + '</span>' + (isWeekendISO(n.payDate) ? '<span class="holiday-badge">휴일 · 다음 영업일 지급</span> ' : '') + escapeHtml(n.title) + ' <span class="badge">' + kindTag + '</span></div>' +
+            '<div class="sb-title"><span class="num" style="color:' + (x.delayMaturity ? "#1E3A5F" : "#B45309") + '; margin-right:6px;">' + escapeHtml(n.payDate ? formatDateWithDow(n.payDate) : "-") + '</span>' + (isOffDayISO(n.payDate) ? '<span class="holiday-badge">휴일 · 다음 영업일 지급</span> ' : '') + escapeHtml(n.title) + ' <span class="badge">' + kindTag + '</span></div>' +
             chainBreakdown +
             '<div class="sb-arrow">→ ' + escapeHtml(arrowTxt) + '</div>' +
           '</div>' +
@@ -3130,7 +3120,7 @@
         }
 
         var cmpAmt = nextNode.payout;
-        var opt1Rate = Number(nx.rate) || 4.5;
+        var opt1Rate = Math.max(0, Number(nx.rate) || 0);
         var opt1Net = netOf(cmpAmt * (opt1Rate / 100), nx.taxType);
         var opt6Deal = null, opt12Deal = null;
         if (state.dealsMode === "live" && state.deals.length > 0) {
@@ -3148,7 +3138,7 @@
         var n12 = r12 > 0 ? netOf(cmpAmt * (r12 / 100), "일반과세") : 0;
         var cmpHtml =
           '<div class="compare-3">' +
-            '<div class="cmp-card best"><span class="cmp-title">① 기존 계좌 연계</span><span class="cmp-val num">세후 +' + fmtMan(opt1Net) + '</span><span class="cmp-sub">세후 연 ' + netRatePct(opt1Rate, nx.taxType).toFixed(2) + '% · 12개월 환산</span></div>' +
+            '<div class="cmp-card best"><span class="cmp-title">① 기존 계좌 연계</span><span class="cmp-val num">' + (opt1Rate > 0 ? '세후 +' + fmtMan(opt1Net) : '금리 미입력') + '</span><span class="cmp-sub">' + (opt1Rate > 0 ? '세후 연 ' + netRatePct(opt1Rate, nx.taxType).toFixed(2) + '% · 12개월 환산' : '계좌에 금리를 입력하세요') + '</span></div>' +
             '<div class="cmp-card"><span class="cmp-title">② 6개월 비대면 특판</span><span class="cmp-val num">' + (r6 > 0 ? ('세후 +' + fmtMan(n6)) : '피드 대기') + '</span><span class="cmp-sub">' + (r6 > 0 ? ('세후 연 ' + netRatePct(r6, "일반과세").toFixed(2) + '% · 6개월 묶임') : '특판 탭 확인') + '</span></div>' +
             '<div class="cmp-card"><span class="cmp-title">③ 12개월 비대면 특판</span><span class="cmp-val num">' + (r12 > 0 ? ('세후 +' + fmtMan(n12)) : '피드 대기') + '</span><span class="cmp-sub">' + (r12 > 0 ? ('세후 연 ' + netRatePct(r12, "일반과세").toFixed(2) + '% · 12개월 묶임') : '특판 탭 확인') + '</span></div>' +
           '</div>';
@@ -3511,6 +3501,21 @@
   }
 
 
+  /* 평일 법정공휴일 (대체공휴일·선거일 포함). 임시공휴일이 새로 지정되면 여기에 추가한다.
+     표에 없는 해는 날짜가 고정된 공휴일만 반영한다. */
+  var HOLIDAYS_BY_YEAR = {
+    "2026": "01-01 02-16 02-17 02-18 03-01 03-02 05-01 05-05 05-24 05-25 06-03 06-06 07-17 08-15 08-17 09-24 09-25 09-26 10-03 10-05 10-09 12-25",
+    "2027": "01-01 02-06 02-07 02-08 02-09 03-01 05-01 05-03 05-05 05-13 06-06 07-17 07-19 08-15 08-16 09-14 09-15 09-16 10-03 10-04 10-09 10-11 12-25 12-27",
+    "2028": "01-01 01-26 01-27 01-28 03-01 04-12 05-01 05-02 05-05 06-06 07-17 08-15 10-02 10-03 10-04 10-05 10-09 12-25",
+    "2029": "01-01 02-12 02-13 02-14 03-01 05-01 05-05 05-07 05-20 05-21 06-06 07-17 08-15 09-21 09-22 09-23 09-24 10-03 10-09 12-25"
+  };
+  var FIXED_HOLIDAYS = "01-01 03-01 05-01 05-05 06-06 07-17 08-15 10-03 10-09 12-25";
+
+  function isOffDayISO(iso) {
+    if (!iso || iso.length < 10) return false;
+    return isWeekendISO(iso) || (HOLIDAYS_BY_YEAR[iso.slice(0, 4)] || FIXED_HOLIDAYS).indexOf(iso.slice(5, 10)) !== -1;
+  }
+
   function calcPrepayTargetDate(joinIso, termMonths, mode) {
     var jDt = parseDateISO(joinIso);
     if (!jDt) return null;
@@ -3565,7 +3570,7 @@
       if (x.delayMaturity && /^\d{4}-\d{2}-\d{2}$/.test(x.delayMaturity)) dates.push({ kind: "지연만기 해지", iso: x.delayMaturity });
       dates.forEach(function (de, idx) {
         count++;
-        var weekendNote = isWeekendISO(de.iso) ? " (휴일 · 다음 영업일 지급)" : "";
+        var weekendNote = isOffDayISO(de.iso) ? " (휴일 · 다음 영업일 지급)" : "";
         var desc = title + " " + de.kind + weekendNote + " / 원금 " + fmtMan(x.amount) + (x.moveTo ? (" / 옮길 곳: " + (formatMoveToDisplay(x.moveTo) || x.moveTo)) : "");
         var dStart = compact(de.iso);
         var nextDay = new Date(parseDateISO(de.iso).getTime() + 86400000);
@@ -4480,7 +4485,7 @@
     var dStr = nextDiff === 0 ? "D-Day" : ("D-" + nextDiff);
     var gap = calcIdleGap(nextItem);
     var gapLine = "";
-    if (gap && gap.days > 0) {
+    if (gap && gap.days > 0 && Number(nextItem.rate) > 0) {
       var termDays = Math.max(30, (Number(nextItem.termMonths) || 12) * 30.4375);
       var effRate = (Number(nextItem.rate) || 0) * (termDays / (termDays + gap.days));
       gapLine = '<div class="gap-warn" style="margin-top:4px;">세후 연 ' + netRatePct(nextItem.rate, nextItem.taxType).toFixed(2) + '% → 체감 ' + netRatePct(effRate, nextItem.taxType).toFixed(2) + '% (공백 ' + gap.days + '일 손실 약 ' + fmtMan(gap.lost) + ')</div>';
@@ -4653,8 +4658,6 @@
       paidSum += p.amount;
       if (p.estimated) estimatedCount += 1;
     });
-    document.getElementById("headerPaid").textContent = "기납입 " + fmtMan(paidSum);
-    document.getElementById("headerTotal").textContent = "계약 " + fmtMan(totalP);
     document.getElementById("paidTotalVal").textContent = fmtMan(paidSum);
     document.getElementById("contractTotalVal").textContent = fmtMan(totalP);
     document.getElementById("paidTotalSub").textContent = estimatedCount > 0 ? (estimatedCount + "건 추정 · 계좌를 눌러 납입 누계를 입력하세요") : "납입 누계 기준";
@@ -4677,7 +4680,7 @@
       warns.push("<strong>금융소득종합과세 주의</strong> · 연간 일반과세 예상 이자 약 " + fmtMan(annualGeneralGross) + " (세금우대·비과세 우선)");
     }
     if (overOwners.length > 0) {
-      warns.push("<strong>세금우대 한도 초과</strong> · " + overOwners.map(function (k) { return (k ? escapeHtml(k) + " " : "") + fmtMan(ownerTaxMap[k]) + " (초과 " + fmtMan(ownerTaxMap[k] - 30000000) + ")"; }).join(", "));
+      warns.push("<strong>세금우대 한도 초과</strong> · " + overOwners.map(function (k) { return (k ? escapeHtml(k) + " " : "") + fmtMan(ownerTaxMap[k]) + " / 3,000만 (초과 +" + fmtMan(ownerTaxMap[k] - 30000000) + ")"; }).join(", "));
     }
     if (warns.length > 0) {
       gEl.innerHTML = warns.join("<br>");
@@ -4689,14 +4692,13 @@
 
     var oStrip = document.getElementById("ownerLimitStrip");
     if (oStrip) {
-      var oKeys = Object.keys(ownerTaxMap);
+      // 초과한 명의는 위 경고 바에 이미 표시했다
+      var oKeys = Object.keys(ownerTaxMap).filter(function (k) { return overOwners.indexOf(k) === -1; });
       if (oKeys.length > 0) {
         oStrip.innerHTML = oKeys.map(function (k) {
           var used = ownerTaxMap[k];
-          var rem = 30000000 - used;
-          var cls = rem < 0 ? "owner-pill warn" : "owner-pill";
-          var msg = rem >= 0 ? ("남은 한도 " + fmtMan(rem)) : ("초과 +" + fmtMan(-rem));
-          return '<span class="' + cls + ' num">세금우대' + (k ? '(' + escapeHtml(k) + ')' : '') + ' ' + fmtMan(used) + ' / 3,000만 · ' + msg + '</span>';
+          var msg = "남은 한도 " + fmtMan(30000000 - used);
+          return '<span class="owner-pill num">세금우대' + (k ? '(' + escapeHtml(k) + ')' : '') + ' ' + fmtMan(used) + ' / 3,000만 · ' + msg + '</span>';
         }).join("");
         oStrip.classList.remove("hidden");
       } else {
@@ -4751,19 +4753,24 @@
         return da.localeCompare(db);
       });
 
+      var chain = computeSnowballChain();
       document.getElementById("ledgerBody").innerHTML = sorted.map(function (x) {
         var ret = calcAnnualInterest(x);
         var matAmt = (Number(x.amount) || 0) + ret.net;
         var gap = x.paused ? null : calcIdleGap(x);
         var effRateLine = "";
-        if (gap && gap.days > 0) {
+        if (gap && gap.days > 0 && Number(x.rate) > 0) {
           var tDaysRow = Math.max(30, (Number(x.termMonths) || 12) * 30.4375);
           var effRow = (Number(x.rate) || 0) * (tDaysRow / (tDaysRow + gap.days));
           effRateLine = ' · 세후 연 ' + netRatePct(x.rate, x.taxType).toFixed(2) + '% → 체감 ' + netRatePct(effRow, x.taxType).toFixed(2) + '%';
         }
         var gapHtml = gap ? ('<div class="gap-warn">' + gap.days + '일 공백 · 약 ' + fmtWon(gap.lost) + ' 손실 기회' + effRateLine + '</div>') : "";
+        // 연계로 들어오는 돈까지 합친 수령액 기준 (이어 굴리기 분석과 같은 값)
+        var node = chain.byId[x.id];
+        var over = node ? node.splits.reduce(function (s, sp) { return s + (Number(sp.amount) || 0); }, 0) - node.payout : 0;
+        var overHtml = over >= 10000 ? '<div><span class="badge badge-caution">배분 초과 -' + fmtMan(over) + '</span></div>' : "";
         var moveHtml = x.moveTo
-          ? ('<span class="move-arrow">→</span> ' + escapeHtml(formatMoveToDisplay(x.moveTo) || x.moveTo) + gapHtml)
+          ? ('<span class="move-arrow">→</span> ' + escapeHtml(formatMoveToDisplay(x.moveTo) || x.moveTo) + overHtml + gapHtml)
           : '<span class="card-sub">-</span>';
         var actionBtn = x.paused
           ? '<span class="card-sub">-</span>'
@@ -4775,11 +4782,14 @@
               '<div class="prod-sub">' + escapeHtml(x.scheduleType === "monthly" ? scheduleText(x) : (calcOptimalSplit(x).text || scheduleText(x))) + '</div>' +
             '</td>' +
             '<td class="num">' +
-              '<div>세후 연 ' + netRatePct(x.rate, x.taxType).toFixed(2) + '%</div>' +
-              '<div class="prod-sub">' + escapeHtml(normalizeTax(x.taxType)) + ' · 세전 ' + formatRate(x.rate) + '%</div>' +
+              (Number(x.rate) > 0
+                ? '<div>세후 연 ' + netRatePct(x.rate, x.taxType).toFixed(2) + '%</div>' +
+                  '<div class="prod-sub">' + escapeHtml(normalizeTax(x.taxType)) + ' · 세전 ' + formatRate(x.rate) + '%</div>'
+                : '<div><span class="badge">금리 미입력</span></div>' +
+                  '<div class="prod-sub">' + escapeHtml(normalizeTax(x.taxType)) + '</div>') +
             '</td>' +
-            '<td class="' + (x.firstMaturity ? "cell-first num" : "num") + '">' + fmtShortDate(x.firstMaturity) + (isWeekendISO(x.firstMaturity) ? '<br><span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + '</td>' +
-            '<td class="' + (x.delayMaturity ? "cell-delay num" : "num") + '">' + fmtShortDate(x.delayMaturity) + (isWeekendISO(x.delayMaturity) ? '<br><span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + '</td>' +
+            '<td class="' + (x.firstMaturity ? "cell-first num" : "num") + '">' + fmtShortDate(x.firstMaturity) + (isOffDayISO(x.firstMaturity) ? '<br><span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + '</td>' +
+            '<td class="' + (x.delayMaturity ? "cell-delay num" : "num") + '">' + fmtShortDate(x.delayMaturity) + (isOffDayISO(x.delayMaturity) ? '<br><span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + '</td>' +
             '<td class="num">' + fmtMan(x.amount) + (function () {
               var p = paidPrincipal(x);
               return p.amount < (Number(x.amount) || 0) ? '<div class="prod-sub">납입 ' + fmtMan(p.amount) + (p.estimated ? ' (추정)' : '') + '</div>' : '';
@@ -4820,9 +4830,6 @@
   }
 
   /* ② 날짜별 할 일 실행 체크리스트 */
-  // 주말과 날짜가 고정된 휴일만 건너뜀 (설·추석·대체·임시공휴일은 반영하지 않음)
-  var FIXED_HOLIDAYS = ["01-01", "03-01", "05-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"];
-
   function prevBusinessDay(iso) {
     var d = parseDateISO(iso);
     if (!d) return "";
@@ -4830,7 +4837,7 @@
     do {
       d.setDate(d.getDate() - 1);
       out = fmtDateISO(d);
-    } while (isWeekendISO(out) || FIXED_HOLIDAYS.indexOf(out.slice(5)) !== -1);
+    } while (isOffDayISO(out));
     return out;
   }
 
@@ -4937,7 +4944,7 @@
         '<div class="date-group">' +
           '<div class="date-group-head ' + cls + '">' +
             '<div class="dg-row"><span class="dg-title"><span class="dg-date num">' + escapeHtml(formatDateWithDow(dt)) + '</span><span class="dg-tag">' + tag + '</span></span>' + (rolls.length === 1 ? rollBtns : '') + '</div>' +
-            (isWeekendISO(dt) || rolls.length > 1 ? '<div class="dg-sub">' + (isWeekendISO(dt) ? '<span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + (rolls.length > 1 ? rollBtns : '') + '</div>' : '') +
+            (isOffDayISO(dt) || rolls.length > 1 ? '<div class="dg-sub">' + (isOffDayISO(dt) ? '<span class="holiday-badge">휴일 · 다음 영업일 지급</span>' : '') + (rolls.length > 1 ? rollBtns : '') + '</div>' : '') +
           '</div>' +
           rows +
         '</div>'
