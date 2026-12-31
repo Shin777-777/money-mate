@@ -1720,6 +1720,154 @@
   }
   .shell { padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important; }
   body { padding-bottom: env(safe-area-inset-bottom); }
+
+  /* === v2 Practical Upgrades (Clean & Airy One UI) === */
+  .clean-details {
+    margin: 10px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .clean-details > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 16px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    user-select: none;
+  }
+  .clean-details > summary::-webkit-details-marker { display: none; }
+  .clean-details > summary::after {
+    content: "펼치기";
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .clean-details[open] > summary::after { content: "접기"; }
+  .clean-details[open] > summary { border-bottom: 1px solid var(--border); background: var(--surface-alt); }
+  .clean-details-body { padding: 14px 16px; }
+  .clean-summary-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .clean-summary-sub { font-size: 12px; font-weight: 500; color: var(--text-sub); }
+  .clean-summary-sub.warn { color: #b45309; font-weight: 600; }
+  .clean-summary-sub.bad { color: #b91c1c; font-weight: 700; }
+  .clean-summary-sub.good { color: #15803d; font-weight: 600; }
+
+  /* Goal maximize 3-card dashboard */
+  .goal-max-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .goal-max-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .goal-max-card.accent {
+    background: linear-gradient(180deg, #f0f6ff 0%, #ffffff 100%);
+    border-color: #c7d9f8;
+  }
+  .goal-max-lbl { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+  .goal-max-val { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .goal-max-val.good { color: #15803d; }
+  .goal-max-val.warn { color: #b45309; }
+  .goal-max-sub { font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
+
+  /* Annual tax gauge */
+  .tax-gauge-row { margin-bottom: 10px; }
+  .tax-gauge-row:last-child { margin-bottom: 0; }
+  .tax-gauge-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 12.5px; margin-bottom: 5px;
+  }
+  .tax-gauge-track {
+    height: 8px; background: var(--surface-alt); border-radius: 999px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .tax-gauge-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
+  .tax-gauge-fill.warn { background: #d97706; }
+  .tax-gauge-fill.bad { background: #dc2626; }
+
+  /* Other asset row & ratio bar */
+  .other-asset-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .other-asset-row .input { flex: 1 1 160px; min-height: 44px; font-size: 16px; }
+  .ratio-bar {
+    height: 10px; border-radius: 999px; overflow: hidden;
+    background: var(--surface-alt); display: flex; margin: 10px 0 6px;
+    border: 1px solid var(--border);
+  }
+  .ratio-seg-sn { background: var(--accent); height: 100%; }
+  .ratio-seg-ot { background: #94a3b8; height: 100%; }
+  .idle-match-note {
+    margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    font-size: 12.5px; color: #1e3a8a; line-height: 1.5;
+  }
+
+  /* Maturity day 1-page action card */
+  .mday-card-box {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .mday-route {
+    padding: 12px; border-radius: 12px; background: var(--surface-alt);
+    border: 1px solid var(--border); font-size: 13.5px; line-height: 1.55;
+  }
+  .mday-route strong { color: var(--text); }
+  .mday-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mday-actions .btn { min-height: 42px; }
+
+  /* Bench preset pills */
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .preset-btn {
+    min-height: 40px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-sub); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .preset-btn.active {
+    background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+  }
+
+  /* Switching checker inside modal & deals */
+  .switch-box {
+    margin-top: 8px; font-size: 12.5px; color: var(--text-sub); line-height: 1.55;
+  }
+  .switch-ctrl {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .switch-ctrl .input { width: 96px; min-height: 40px; font-size: 16px; padding: 6px 10px; }
+  .switch-verdict {
+    margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .switch-verdict.good { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .switch-verdict.stay { background: #f8fafc; border-color: var(--border); color: var(--text-sub); }
+
+  /* Ensure touch target floor on key interactive controls */
+  .tab { min-height: 44px; }
+  .btn-sm { min-height: 40px; }
+  .input, .select { font-size: 16px; }
+
+  @media (max-width: 720px) {
+    .goal-max-grid { grid-template-columns: 1fr; }
+    .goal-max-val { font-size: 19px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1747,6 +1895,10 @@
   <section class="panel active" id="panelLedger" role="tabpanel" aria-labelledby="tabLedger">
     <div class="guardrail hidden" id="taxGuardrail" role="status"></div>
     <div class="owner-limit-strip hidden" id="ownerLimitStrip" aria-label="명의자별 세금우대 한도"></div>
+    <details class="clean-details hidden" id="annualTaxGaugeWrap">
+      <summary><span class="clean-summary-main"><span>연도별 종합과세 점검 (2,000만 기준)</span><span class="clean-summary-sub" id="annualTaxSummarySub">확인 중</span></span></summary>
+      <div class="clean-details-body" id="annualTaxGaugeBody"></div>
+    </details>
 
     <div class="profit-strip hidden" id="profitCheckStrip" aria-label="수익 점검">
       <div class="profit-cell">
@@ -1765,6 +1917,28 @@
         <span class="profit-sub" id="profitNextSub">할 일 바로가기</span>
       </button>
     </div>
+
+    <details class="clean-details hidden" id="maturityDayCard">
+      <summary><span class="clean-summary-main"><span>만기 당일 실행 카드</span><span class="clean-summary-sub" id="maturityDaySub">다음 만기 확인</span></span></summary>
+      <div class="clean-details-body mday-card-box" id="maturityDayBody"></div>
+    </details>
+
+    <details class="clean-details" id="otherAssetWrap">
+      <summary><span class="clean-summary-main"><span>기타 자산 · 놀고 있는 현금</span><span class="clean-summary-sub num" id="otherAssetSummarySub">0원</span></span></summary>
+      <div class="clean-details-body">
+        <div class="other-asset-row">
+          <input type="text" id="otherAssetInput" class="input num" placeholder="파킹·CMA·현금 합계 (예: 1,000만)" aria-label="기타 자산 금액">
+          <button type="button" class="btn btn-sm" id="otherAssetClearBtn">0원</button>
+        </div>
+        <div class="amt-hint" id="otherAssetHint" style="margin-top:4px;">선택 입력 · 기본 0원</div>
+        <div class="ratio-bar hidden" id="assetRatioBar" aria-label="전체 금융자산 비중">
+          <div class="ratio-seg-sn" id="ratioSegSn" style="width:100%;"></div>
+          <div class="ratio-seg-ot" id="ratioSegOt" style="width:0%;"></div>
+        </div>
+        <div class="card-sub num" id="assetRatioText"></div>
+        <div class="idle-match-note hidden" id="idleMatchNote"></div>
+      </div>
+    </details>
 
     <div class="year-strip hidden" id="yearSummaryStrip"></div>
 
@@ -1876,9 +2050,27 @@
 
   <!-- ③ 선납이연 목표치 달성 -->
   <section class="panel" id="panelGoal" role="tabpanel" aria-labelledby="tabGoal">
+    <div class="goal-max-grid" id="goalMaxGrid" aria-label="수익 극대화 핵심 지표">
+      <div class="goal-max-card accent">
+        <span class="goal-max-lbl">누적 예상 세후 순이자</span>
+        <span class="goal-max-val num" id="goalMaxNetInt">0원</span>
+        <span class="goal-max-sub num" id="goalMaxNetSub">등록된 적금 없음</span>
+      </div>
+      <div class="goal-max-card">
+        <span class="goal-max-lbl">보유 가중평균 세후 수익률</span>
+        <span class="goal-max-val num good" id="goalMaxExtra">0.00%</span>
+        <span class="goal-max-sub num" id="goalMaxExtraSub">등록된 적금 없음</span>
+      </div>
+      <div class="goal-max-card">
+        <span class="goal-max-lbl">아직 더 챙길 여지</span>
+        <span class="goal-max-val num warn" id="goalMaxRoom">0원</span>
+        <span class="goal-max-sub num" id="goalMaxRoomSub">세금우대 잔여 · 유휴 공백 기준</span>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-head">
-        <h2 class="card-title">선납이연 목표 달성</h2>
+        <h2 class="card-title">목표 금액 달성 예상 <span class="card-sub" style="font-weight:400;">(보조)</span></h2>
         <span class="card-sub" id="goalRateHint">기준 금리 연 4.50%</span>
       </div>
 
@@ -1962,7 +2154,7 @@
         <div>
           <h2 class="card-title">1. 오늘 금리 (연 세후 순)</h2>
           <span class="card-sub" id="dealsStatus">확인 중</span>
-          <div class="card-sub" style="margin-top:2px;">남는 자금이 쉬지 않게 <strong>연 세후 금리가 높은 순</strong>으로 먼저 고르세요 · 은행·저축은행 기준 (지역농협·축협·수협·신협·새마을금고·산림조합은 아래 공식 포털에서 확인)</div>
+          <div class="card-sub" style="margin-top:2px;">남는 자금이 쉬지 않게 연 세후 금리가 높은 순으로 먼저 고르세요 · 은행·저축은행·신협·NH 농축협·새마을금고 자동 수집 기준 (수협·산림조합·최종 우대 조건은 아래 공식 포털 확인)</div>
         </div>
         <button type="button" class="btn btn-sm" id="refreshDealsBtn">새로고침</button>
       </div>
@@ -1972,36 +2164,15 @@
         <button type="button" class="seg-btn active" data-dfilter="onlineOnly" id="chipOnlineOnly">비대면만</button>
       </div>
       <div id="liveDealsList"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head" style="margin-bottom:8px;">
-        <h2 class="card-title">2. 금리 추세 · 기준 <span class="card-sub" style="font-weight:400;">(참고용)</span></h2>
-        <span class="card-sub" id="trendHint">직접 입력 기준 연 3.50%</span>
-      </div>
-      <div class="seg" id="trendSeg" style="margin-bottom:10px;">
-        <button type="button" class="seg-btn" data-trend="down">금리 하락 예상</button>
-        <button type="button" class="seg-btn active" data-trend="flat">보합</button>
-        <button type="button" class="seg-btn" data-trend="up">금리 상승 예상</button>
-      </div>
-      <div class="card-sub" id="trendRuleNote" style="margin:-4px 0 10px;">(참고용) 금리 변동 가정 및 파킹·보유 평균 대비 비교 기준 · 추세 반영 없음</div>
-      <div class="form-grid">
-        <div class="field">
-          <label class="label" for="trendShiftInput">예상 변동폭 (±%p)</label>
-          <input type="number" id="trendShiftInput" class="input num" min="0" max="3" step="0.1" value="0.5" inputmode="decimal">
-          <span class="card-sub" style="margin-top:4px; display:block;">향후 금리 변동 가정치 (기본 ±0.5%p)</span>
-        </div>
-        <div class="field">
-          <label class="label" for="trendBenchInput">비교 기준 금리 (연 %)</label>
-          <input type="number" id="trendBenchInput" class="input num" min="0" max="15" step="0.1" value="3.5" inputmode="decimal">
-          <span class="card-sub" style="margin-top:4px; display:block;">비교할 파킹통장·예적금 금리 (보유 적금 등록 시 자동 평균)</span>
-        </div>
-      </div>
+      <details class="clean-details" id="dealsSwitchWrap" style="margin-top:12px;">
+        <summary><span class="clean-summary-main"><span>갈아타기 실익 판독기</span><span class="clean-summary-sub num" id="dealsSwitchSummarySub">보유 적금 대비 TOP 1 점검</span></span></summary>
+        <div class="clean-details-body" id="dealsSwitchBody"></div>
+      </details>
     </div>
 
     <div class="card" id="promoInputCard">
       <div class="card-head">
-        <h2 class="card-title">3. 특판 직접 입력 (최대 한도 · 막달 일괄)</h2>
+        <h2 class="card-title">2. 특판 직접 입력 (최대 한도 · 막달 일괄)</h2>
         <button type="button" class="btn btn-sm btn-ghost" id="resetPromoBtn">초기화</button>
       </div>
       <div class="promo-alert-banner" id="promoAlertBanner" hidden>알림에서 불러온 특판 · 아래 조건과 분할 납입액을 바로 확인하세요.</div>
@@ -2233,6 +2404,17 @@
         <div class="prepay-out num" id="editPrepayOut">가입일을 선택하면 선납일수≈이연일수를 맞추는 막달 납입일을 계산합니다.</div>
       </div>
       <div class="tax-tip" id="editTaxTip"></div>
+      <details class="clean-details hidden" id="editSwitchWrap" style="margin-top:10px;">
+        <summary><span class="clean-summary-main"><span>갈아타기 실익 판독기</span><span class="clean-summary-sub num" id="editSwitchSummarySub">확인 중</span></span></summary>
+        <div class="clean-details-body switch-box">
+          <div id="editSwitchDesc">중도해지 손실을 반영해 오늘 비대면 특판 TOP 1과 비교합니다.</div>
+          <div class="switch-ctrl">
+            <label for="editEarlyExitRate" style="font-size:12.5px; font-weight:600; color:var(--text);">중도해지 이율 (연 %)</label>
+            <input type="number" id="editEarlyExitRate" class="input num" min="0" max="5" step="0.05" value="0.3" inputmode="decimal">
+          </div>
+          <div class="switch-verdict num" id="editSwitchVerdict">계산 중</div>
+        </div>
+      </details>
 
       <div class="sheet-actions">
         <button type="button" class="btn hidden" id="deleteItemBtn">삭제</button>
@@ -2900,8 +3082,10 @@
       goalRate: 4.5,
       goalTax: "세금우대",
       trendMode: "flat",
-      trendShift: 0.5,
+      trendShift: 0,
       benchRate: 3.5,
+      otherAssetAmt: 0,
+      earlyExitRate: 0.3,
       filterMin6m: true,
       filterGeneralOnly: true,
       filterOnlineOnly: true
@@ -3437,6 +3621,308 @@
     return { days: gapDays, lost: lost, destName: dest.name, benchPct: benchPct };
   }
 
+
+  function getTopOnlineDeal() {
+    var candidates = [];
+    state.savedDeals.forEach(function (d) {
+      var r = Math.max(0, Number(d.base_rate !== undefined && d.base_rate !== null ? d.base_rate : (d.rate || 0)) || 0);
+      var tax = normalizeTax(d.tax_type || "세금우대");
+      candidates.push({
+        name: String(d.product_name || d.name || "단위조합 특판").trim(),
+        rate: r,
+        afterTaxRate: r * (1 - taxRateOf(tax)),
+        term: Math.max(1, Number(d.term_months) || 12),
+        taxType: tax,
+        isFallback: false
+      });
+    });
+    state.deals.forEach(function (d) {
+      if (isDealRestricted(d) || !isDealOnline(d)) return;
+      var term = Math.max(1, Number(d.term_months || d.months) || 12);
+      if (term < 6) return;
+      var r = Number(d.base_rate !== undefined && d.base_rate !== null && d.base_rate !== "" ? d.base_rate : (d.rate || d.max_rate || 0));
+      if (!isFinite(r) || r <= 0) return;
+      var tax = normalizeTax(d.tax_type);
+      candidates.push({
+        name: formatAssetTitle(d.institution || "", d.product_name || d.name || "") || "비대면 특판",
+        rate: r,
+        afterTaxRate: r * (1 - taxRateOf(tax)),
+        term: term,
+        taxType: tax,
+        isFallback: false
+      });
+    });
+    if (candidates.length > 0) {
+      candidates.sort(function (a, b) { return b.afterTaxRate - a.afterTaxRate; });
+      return candidates[0];
+    }
+    var pRate = Math.max(0, Number(document.getElementById("promoRate") ? document.getElementById("promoRate").value : 0) || 0);
+    var pTax = normalizeTax(document.getElementById("promoTax") ? document.getElementById("promoTax").value : "세금우대");
+    var pName = (document.getElementById("promoName") && document.getElementById("promoName").value.trim()) || "직접 입력 특판";
+    if (pRate > 0) {
+      return {
+        name: pName,
+        rate: pRate,
+        afterTaxRate: pRate * (1 - taxRateOf(pTax)),
+        term: Math.max(1, Number(document.getElementById("promoMonths") ? document.getElementById("promoMonths").value : 12) || 12),
+        taxType: pTax,
+        isFallback: true
+      };
+    }
+    var b = Number(state.prefs.benchRate) || 3.5;
+    return { name: "비교 기준", rate: b, afterTaxRate: b * (1 - 0.154), term: 12, taxType: "일반과세", isFallback: true };
+  }
+
+  function calcSwitchAnalysis(item, topDeal, exitRatePct) {
+    var amt = Math.max(0, Number(item.amount) || 0);
+    var curRate = Math.max(0, Number(item.rate) || 0);
+    var curTax = taxRateOf(normalizeTax(item.taxType));
+    var exitPct = Math.max(0, Number(exitRatePct) || 0);
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var matIso = item.delayMaturity || item.firstMaturity || "";
+    var matDt = parseDateISO(matIso);
+    var termDays = Math.max(30, Math.round((Number(item.termMonths) || 12) * 30.4375));
+    var remDays = matDt ? Math.max(15, Math.min(termDays, Math.round((matDt.getTime() - today.getTime()) / 86400000))) : Math.round(termDays / 2);
+    var elapsedDays = Math.max(0, termDays - remDays);
+    var elapsedFrac = elapsedDays / 365;
+    var remFrac = remDays / 365;
+
+    var curNetRate = (curRate / 100) * (1 - curTax);
+    var exitNetRate = (exitPct / 100) * (1 - curTax);
+    var topNetRate = (Math.max(0, Number(topDeal.rate) || 0) / 100) * (1 - taxRateOf(normalizeTax(topDeal.taxType)));
+
+    var stayRemInt = amt * curNetRate * remFrac;
+    var exitPenalty = amt * Math.max(0, curNetRate - exitNetRate) * elapsedFrac;
+    var newRemInt = amt * topNetRate * remFrac;
+    var netDiff = Math.round((newRemInt - exitPenalty) - stayRemInt);
+
+    return {
+      remDays: remDays,
+      elapsedDays: elapsedDays,
+      penalty: Math.round(exitPenalty),
+      netDiff: netDiff,
+      betterToSwitch: netDiff > 0,
+      topDeal: topDeal
+    };
+  }
+
+  function renderAnnualTaxGauge(activeItems) {
+    var wrap = document.getElementById("annualTaxGaugeWrap");
+    var sub = document.getElementById("annualTaxSummarySub");
+    var body = document.getElementById("annualTaxGaugeBody");
+    if (!wrap || !sub || !body) return;
+    if (!activeItems || activeItems.length === 0) {
+      wrap.classList.add("hidden");
+      return;
+    }
+    var map = {};
+    var curYr = new Date().getFullYear();
+    var defaultYears = [String(curYr + 1), String(curYr + 2)];
+    activeItems.forEach(function (x) {
+      if (x.paused) return;
+      if (normalizeTax(x.taxType) !== "일반과세") return;
+      var iso = x.delayMaturity || x.firstMaturity || "";
+      var yr = iso.length >= 4 ? iso.slice(0, 4) : defaultYears[0];
+      var owner = String(x.owner || "").trim() || "기본";
+      var key = yr + "|" + owner;
+      map[key] = (map[key] || 0) + calcAnnualInterest(x).gross;
+    });
+    var keys = Object.keys(map).sort();
+    if (keys.length === 0) {
+      sub.textContent = "일반과세 0원 · 안전";
+      sub.className = "clean-summary-sub good";
+      body.innerHTML = '<div class="card-sub">현재 일반과세로 잡힌 계좌가 없습니다. 세금우대·비과세 중심으로 잘 구성되어 있어요.</div>';
+      wrap.classList.remove("hidden");
+      return;
+    }
+    var maxVal = 0;
+    var rows = keys.map(function (k) {
+      var parts = k.split("|");
+      var yr = parts[0], owner = parts[1];
+      var val = Math.round(map[k]);
+      if (val > maxVal) maxVal = val;
+      var pct = Math.min(100, (val / 20000000) * 100);
+      var cls = val >= 20000000 ? "bad" : (val >= 16000000 ? "warn" : "");
+      var tag = val >= 20000000 ? " · 초과 주의!" : (val >= 16000000 ? " · 주의" : "");
+      return (
+        '<div class="tax-gauge-row">' +
+          '<div class="tax-gauge-head"><span><strong>' + escapeHtml(yr) + '년</strong> · ' + escapeHtml(owner) + tag + '</span><span class="num">' + fmtMan(val) + ' / 2,000만</span></div>' +
+          '<div class="tax-gauge-track"><div class="tax-gauge-fill ' + cls + '" style="width:' + pct.toFixed(1) + '%;"></div></div>' +
+        '</div>'
+      );
+    }).join("");
+    if (maxVal >= 20000000) {
+      sub.textContent = "최대 " + fmtMan(maxVal) + " · 2,000만 초과!";
+      sub.className = "clean-summary-sub bad";
+    } else if (maxVal >= 16000000) {
+      sub.textContent = "최대 " + fmtMan(maxVal) + " · 주의";
+      sub.className = "clean-summary-sub warn";
+    } else {
+      sub.textContent = "최대 " + fmtMan(maxVal) + " / 2,000만 · 안전";
+      sub.className = "clean-summary-sub good";
+    }
+    body.innerHTML = rows;
+    wrap.classList.remove("hidden");
+  }
+
+  function renderMaturityDayCard(activeItems) {
+    var wrap = document.getElementById("maturityDayCard");
+    var sub = document.getElementById("maturityDaySub");
+    var body = document.getElementById("maturityDayBody");
+    if (!wrap || !sub || !body) return;
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var nextItem = null;
+    var nextDiff = Infinity;
+    activeItems.forEach(function (x) {
+      if (x.paused) return;
+      var iso = x.delayMaturity || x.firstMaturity || "";
+      var td = parseDateISO(iso);
+      if (!td) return;
+      var diff = Math.round((td.getTime() - today.getTime()) / 86400000);
+      if (diff >= 0 && diff < nextDiff) {
+        nextDiff = diff;
+        nextItem = x;
+      }
+    });
+    if (!nextItem) {
+      wrap.classList.add("hidden");
+      return;
+    }
+    var iso = nextItem.delayMaturity || nextItem.firstMaturity || "";
+    var ret = calcAnnualInterest(nextItem);
+    var sim = computeSnowballChain();
+    var node = sim.byId[nextItem.id];
+    var payout = node ? node.payout : ((Number(nextItem.amount) || 0) + ret.net);
+    var title = formatAssetTitle(nextItem) || "적금";
+    var destText = nextItem.moveTo ? (formatMoveToDisplay(nextItem.moveTo) || nextItem.moveTo) : "직접 선택(특판·파킹)";
+    var dStr = nextDiff === 0 ? "D-Day" : ("D-" + nextDiff);
+    var gap = calcIdleGap(nextItem);
+    var gapLine = "";
+    if (gap && gap.days > 0) {
+      var termDays = Math.max(30, (Number(nextItem.termMonths) || 12) * 30.4375);
+      var effRate = (Number(nextItem.rate) || 0) * (termDays / (termDays + gap.days));
+      gapLine = '<div class="gap-warn" style="margin-top:4px;">명목 연 ' + formatRate(nextItem.rate) + '% → 체감 연 ' + effRate.toFixed(2) + '% (공백 ' + gap.days + '일 손실 약 ' + fmtMan(gap.lost) + ')</div>';
+    }
+    sub.textContent = dStr + " · " + iso + " · " + fmtMan(payout);
+    body.innerHTML =
+      '<div class="mday-route">' +
+        '<div><strong>어디서</strong> · ' + escapeHtml(title) + ' <span class="num">(' + fmtMan(payout) + ')</span></div>' +
+        '<div style="margin-top:4px;"><strong>어디로</strong> · ' + escapeHtml(destText) + '</div>' +
+        gapLine +
+      '</div>' +
+      '<div class="mday-actions">' +
+        '<button type="button" class="btn btn-sm btn-primary" id="mdayCopyBtn">카톡 복붙</button>' +
+        '<button type="button" class="btn btn-sm" data-roll-id="' + escapeHtml(nextItem.id) + '">만기 처리</button>' +
+      '</div>';
+    wrap.classList.remove("hidden");
+    var cBtn = document.getElementById("mdayCopyBtn");
+    if (cBtn) {
+      cBtn.addEventListener("click", function () {
+        var txt = [
+          "[만기 당일 실행] " + iso + " (" + dStr + ")",
+          "• 해지: " + title + " (" + fmtMan(payout) + ")",
+          "• 이동: " + destText
+        ].join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            showToast("만기 당일 실행 카드를 복사했습니다.");
+          }).catch(function () {
+            prompt("복사해 붙여넣으세요:", txt);
+          });
+        } else {
+          prompt("복사해 붙여넣으세요:", txt);
+        }
+      });
+    }
+    var rBtn = body.querySelector("[data-roll-id]");
+    if (rBtn) {
+      rBtn.addEventListener("click", function () {
+        openRolloverModal(rBtn.getAttribute("data-roll-id"));
+      });
+    }
+  }
+
+  function renderOtherAssets() {
+    var otherAmt = Math.max(0, Number(state.prefs.otherAssetAmt) || 0);
+    var snAmt = calcTotalPrincipal();
+    var totalAll = snAmt + otherAmt;
+    var sub = document.getElementById("otherAssetSummarySub");
+    var hint = document.getElementById("otherAssetHint");
+    var bar = document.getElementById("assetRatioBar");
+    var segSn = document.getElementById("ratioSegSn");
+    var segOt = document.getElementById("ratioSegOt");
+    var ratioTxt = document.getElementById("assetRatioText");
+    var matchEl = document.getElementById("idleMatchNote");
+    if (!sub) return;
+    sub.textContent = otherAmt > 0
+      ? (fmtMan(otherAmt) + (totalAll > 0 ? " · 비중 " + Math.round((otherAmt / totalAll) * 100) + "%" : ""))
+      : "0원 (선택 입력)";
+    if (hint) hint.textContent = otherAmt > 0 ? formatKoreanKRW(otherAmt, true) : "선택 입력 · 기본 0원";
+    if (bar && totalAll > 0) {
+      var snPct = Math.round((snAmt / totalAll) * 100);
+      var otPct = 100 - snPct;
+      segSn.style.width = snPct + "%";
+      segOt.style.width = otPct + "%";
+      bar.classList.remove("hidden");
+      if (ratioTxt) ratioTxt.textContent = "전체 " + fmtMan(totalAll) + " · 선납이연 " + snPct + "% / 기타 " + otPct + "%";
+    } else if (bar) {
+      bar.classList.add("hidden");
+      if (ratioTxt) ratioTxt.textContent = "";
+    }
+    if (matchEl) {
+      if (otherAmt >= 5000000) {
+        var top = getTopOnlineDeal();
+        var topGain = Math.round(otherAmt * (top.afterTaxRate / 100));
+        matchEl.innerHTML = '놀고 있는 <strong>' + fmtMan(otherAmt) + '</strong>을 ' + (top.isFallback ? '기준 특판' : '오늘 비대면 특판 TOP 1') + ' (<strong>' + escapeHtml(top.name) + '</strong> · 연 ' + top.rate.toFixed(2) + '%)에 넣으면 1년 세후 약 <strong>+' + fmtMan(topGain) + '</strong> 추가 수익이에요.';
+        matchEl.classList.remove("hidden");
+      } else {
+        matchEl.classList.add("hidden");
+      }
+    }
+  }
+
+  function renderDealsSwitchPanel() {
+    var wrap = document.getElementById("dealsSwitchWrap");
+    var sub = document.getElementById("dealsSwitchSummarySub");
+    var body = document.getElementById("dealsSwitchBody");
+    if (!wrap || !sub || !body) return;
+    var active = state.items.filter(function (x) { return !x.paused && !x.completed && Number(x.amount) > 0; });
+    if (active.length === 0) {
+      sub.textContent = "보유 적금 등록 시 자동 판독";
+      body.innerHTML = '<div class="card-sub">장부에 적금을 등록하면 가장 낮은 금리 계좌의 갈아타기 실익을 자동으로 비교합니다.</div>';
+      return;
+    }
+    active.sort(function (a, b) { return (Number(a.rate) || 0) - (Number(b.rate) || 0); });
+    var lowest = active[0];
+    var top = getTopOnlineDeal();
+    var exitPct = Number(state.prefs.earlyExitRate);
+    if (isNaN(exitPct)) exitPct = 0.3;
+    var res = calcSwitchAnalysis(lowest, top, exitPct);
+    var lTitle = formatAssetTitle(lowest) || "적금";
+    sub.textContent = res.betterToSwitch
+      ? (lTitle + " → +" + fmtMan(res.netDiff) + " 이득")
+      : (lTitle + " · 그대로 유지 유리");
+    sub.className = "clean-summary-sub num " + (res.betterToSwitch ? "good" : "");
+    var vCls = res.betterToSwitch ? "switch-verdict good" : "switch-verdict stay";
+    var vTxt = res.betterToSwitch
+      ? ("중도해지 손실(약 " + fmtMan(res.penalty) + ") 반영해도 +" + fmtMan(res.netDiff) + " 이득 (갈아타기 유리)")
+      : ("중도해지 손실(약 " + fmtMan(res.penalty) + ") 감안 시 그대로 유지 유리 (" + fmtMan(res.netDiff) + ")");
+    body.innerHTML =
+      '<div class="card-sub">대상: <strong>' + escapeHtml(lTitle) + '</strong> (연 ' + formatRate(lowest.rate) + '% · ' + fmtMan(lowest.amount) + ') → ' + (top.isFallback ? '기준 특판' : '오늘 비대면 특판 TOP 1') + ' <strong>' + escapeHtml(top.name) + '</strong> (연 ' + top.rate.toFixed(2) + '%)</div>' +
+      '<div class="switch-ctrl"><label for="dealsEarlyExitRate" style="font-size:12.5px; font-weight:600;">중도해지 이율 (연 %)</label><input type="number" id="dealsEarlyExitRate" class="input num" min="0" max="5" step="0.05" value="' + exitPct + '" inputmode="decimal"></div>' +
+      '<div class="' + vCls + ' num">' + vTxt + '</div>';
+    var inp = document.getElementById("dealsEarlyExitRate");
+    if (inp) {
+      inp.addEventListener("input", function () {
+        state.prefs.earlyExitRate = Math.max(0, Number(this.value) || 0);
+        saveState();
+        renderDealsSwitchPanel();
+      });
+    }
+  }
+
   /* ① 만기·이체 장부 Render */
   function renderLedger() {
     var activeItems = state.items.filter(function (x) { return !x.completed; });
@@ -3527,6 +4013,9 @@
       strip.classList.add("hidden");
       strip.innerHTML = "";
     }
+    renderAnnualTaxGauge(activeItems);
+    renderMaturityDayCard(activeItems);
+    renderOtherAssets();
     renderProfitCheckStrip();
     renderMaturityChart();
     renderSnowballOptimizer();
@@ -3556,7 +4045,13 @@
         var ret = calcAnnualInterest(x);
         var matAmt = (Number(x.amount) || 0) + ret.net;
         var gap = x.paused ? null : calcIdleGap(x);
-        var gapHtml = gap ? ('<div class="gap-warn">' + gap.days + '일 공백 · 약 ' + fmtWon(gap.lost) + ' 손실 기회</div>') : "";
+        var effRateLine = "";
+        if (gap && gap.days > 0) {
+          var tDaysRow = Math.max(30, (Number(x.termMonths) || 12) * 30.4375);
+          var effRow = (Number(x.rate) || 0) * (tDaysRow / (tDaysRow + gap.days));
+          effRateLine = ' · 명목 연 ' + formatRate(x.rate) + '% → 체감 연 ' + effRow.toFixed(2) + '%';
+        }
+        var gapHtml = gap ? ('<div class="gap-warn">' + gap.days + '일 공백 · 약 ' + fmtWon(gap.lost) + ' 손실 기회' + effRateLine + '</div>') : "";
         var moveHtml = x.moveTo
           ? ('<span class="move-arrow">→</span> ' + escapeHtml(formatMoveToDisplay(x.moveTo) || x.moveTo) + gapHtml)
           : '<span class="card-sub">-</span>';
@@ -3841,6 +4336,72 @@
 
     document.getElementById("goalNeedPrincipal").textContent = inflowEvents.length === 1 && totalInflow > 0 ? ("일시 유입 " + fmtMan(totalInflow)) : (avgMonthlyPace > 0 ? (fmtMan(avgMonthlyPace) + "/월") : "0원/월");
     document.getElementById("goalNeedInterest").textContent = fmtMan(totalNetInt);
+    // 수익 극대화 핵심 3카드 계산
+    var maxActive = state.items.filter(function (x) { return !x.paused && !x.completed; });
+    var cumNet = 0;
+    var thisYrNet = 0;
+    var totalActivePrincipal = 0;
+    var weightedAnnualNetSum = 0;
+    var weightedGrossSum = 0;
+    var ownerTaxUsed = {};
+    var idleLostSum = 0;
+    var curYearStr = String(new Date().getFullYear());
+    var genTaxSavePot = 0;
+    maxActive.forEach(function (x) {
+      var r = calcAnnualInterest(x);
+      cumNet += r.net;
+      var iso = x.delayMaturity || x.firstMaturity || "";
+      if (iso.slice(0, 4) === curYearStr) thisYrNet += r.net;
+      var amtGoal = Math.max(0, Number(x.amount) || 0);
+      var termYr = Math.max(1, Number(x.termMonths) || 12) / 12;
+      var annNetRate = amtGoal > 0 ? ((r.net / termYr) / amtGoal) * 100 : 0;
+      totalActivePrincipal += amtGoal;
+      weightedAnnualNetSum += amtGoal * annNetRate;
+      weightedGrossSum += amtGoal * (Number(x.rate) || 0);
+      var ok = String(x.owner || "").trim() || "기본";
+      if (normalizeTax(x.taxType) === "세금우대") {
+        ownerTaxUsed[ok] = (ownerTaxUsed[ok] || 0) + Math.max(0, Number(x.amount) || 0);
+      } else if (normalizeTax(x.taxType) === "일반과세") {
+        genTaxSavePot += Math.round(r.gross * (0.154 - 0.014));
+      }
+      var g = calcIdleGap(x);
+      if (g && g.days > 0) idleLostSum += g.lost;
+    });
+    var remTaxRoom = 0;
+    var ownerKeysMax = Object.keys(ownerTaxUsed);
+    if (ownerKeysMax.length > 0) {
+      ownerKeysMax.forEach(function (k) { remTaxRoom += Math.max(0, 30000000 - ownerTaxUsed[k]); });
+    } else if (maxActive.length > 0) {
+      remTaxRoom = 30000000;
+    }
+    var taxRoomEst = Math.min(genTaxSavePot, Math.round(remTaxRoom * ((ratePct || 4.5) / 100) * (0.154 - 0.014)));
+    var totalRoom = taxRoomEst + idleLostSum;
+    var weightedAfterTaxPct = totalActivePrincipal > 0 ? (weightedAnnualNetSum / totalActivePrincipal) : 0;
+    var weightedGrossPct = totalActivePrincipal > 0 ? (weightedGrossSum / totalActivePrincipal) : 0;
+
+    var mNetEl = document.getElementById("goalMaxNetInt");
+    var mNetSub = document.getElementById("goalMaxNetSub");
+    var mExtEl = document.getElementById("goalMaxExtra");
+    var mExtSub = document.getElementById("goalMaxExtraSub");
+    var mRoomEl = document.getElementById("goalMaxRoom");
+    var mRoomSub = document.getElementById("goalMaxRoomSub");
+    if (mNetEl) {
+      mNetEl.textContent = (cumNet >= 0 ? "+" : "") + fmtMan(cumNet);
+      mNetSub.textContent = maxActive.length > 0 ? ("올해 만기 세후 +" + fmtMan(thisYrNet) + " · 총 " + maxActive.length + "건") : "등록된 적금 없음";
+    }
+    if (mExtEl) {
+      mExtEl.textContent = totalActivePrincipal > 0 ? ("연 " + weightedAfterTaxPct.toFixed(2) + "%") : "0.00%";
+      mExtEl.className = "goal-max-val num " + (totalActivePrincipal > 0 ? "good" : "");
+      mExtSub.textContent = totalActivePrincipal > 0
+        ? ("세전 평균 연 " + weightedGrossPct.toFixed(2) + "% · 원금 " + fmtMan(totalActivePrincipal))
+        : "등록된 적금 없음";
+    }
+    if (mRoomEl) {
+      mRoomEl.textContent = fmtMan(totalRoom);
+      mRoomEl.className = "goal-max-val num " + (totalRoom > 0 ? "warn" : "good");
+      mRoomSub.textContent = "세금우대 잔여 " + fmtMan(remTaxRoom) + (idleLostSum > 0 ? (" · 공백 손실 " + fmtMan(idleLostSum)) : " · 공백 손실 없음");
+    }
+
     document.getElementById("goalCycleBody").innerHTML = rows.length > 0
       ? rows.join("")
       : '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:14px;">아래에 변동 추가 적금 유입을 입력하면 예상 회전이 계산됩니다.</td></tr>';
@@ -3918,44 +4479,29 @@
     if (months < 6) {
       return { level: "fair", badge: "초단기", score: 12, headline: "6개월 미만 초단기 상품이에요", reason: "실제 이자 금액이 작아 선납이연 효율이 낮습니다. (세후 약 " + fmtWon(regularNet) + ")", beText: beText, regularNet: regularNet };
     }
+    var afterTaxRate = ratePct * (1 - tax);
+    var maturityTotal = (monthly * months) + regularNet;
+    var numericSummary = "세후 +" + fmtMan(regularNet) + " · 실수령 " + fmtMan(maturityTotal);
+    var numericBadge = "세후 +" + fmtMan(regularNet).replace(/ 원$/, "");
+    var metricReason = "연 세후 " + afterTaxRate.toFixed(2) + "% (" + taxType + " · " + months + "개월)";
+
     if (annualGeneralGross >= 16000000 && taxType === "일반과세") {
-      return { level: "caution", badge: "비추천", score: 15, headline: "종합과세 부담이 커집니다", reason: "세금우대·비과세 한도 우선 적용을 검토하세요.", beText: beText, regularNet: regularNet };
+      return { level: "caution", badge: "종합과세 주의", score: 15, headline: numericSummary, reason: "세금우대·비과세 한도 우선 적용을 검토하세요.", beText: beText, regularNet: regularNet, afterTaxRate: afterTaxRate, maturityTotal: maturityTotal };
     }
 
     var score = 60 + diff * 18 + taxBonus + trendAdj;
-    if (trendMode === "down" && months >= 12 && diff >= 0) {
-      return { level: "good", badge: "추천", score: Math.max(85, score), headline: "하락장 장기 고정에 유리해요", reason: benchLabel + "(" + bench.toFixed(2) + "%) 대비 +" + diff.toFixed(2) + "%p · " + trendNote, beText: beText, regularNet: regularNet };
+    if (afterTaxRate >= 4.0 || (wInfo.hasData && diff >= 0.3)) {
+      return { level: "good", badge: numericBadge, score: Math.max(80, score), headline: numericSummary, reason: metricReason, beText: beText, regularNet: regularNet, afterTaxRate: afterTaxRate, maturityTotal: maturityTotal };
     }
-    if (trendMode === "up" && months <= 6 && diff >= -shift) {
-      return { level: "good", badge: "추천", score: Math.max(82, score), headline: "상승장 단기 갈아타기에 유리해요", reason: trendNote + " 세후 이자 약 " + fmtWon(regularNet) + ".", beText: beText, regularNet: regularNet };
+    if (afterTaxRate < 3.0 && (!wInfo.hasData || diff < -0.3)) {
+      return { level: "caution", badge: numericBadge, score: Math.min(35, score), headline: numericSummary, reason: metricReason, beText: beText, regularNet: regularNet, afterTaxRate: afterTaxRate, maturityTotal: maturityTotal };
     }
-    if (trendMode === "up" && months >= 12 && diff < shift) {
-      return { level: "caution", badge: "비추천", score: Math.min(35, score), headline: "상승 예상 대비 묶임 기간이 길어요", reason: benchLabel + "(" + bench.toFixed(2) + "%) + 예상 상승(" + shift.toFixed(1) + "%p)에 못 미칩니다.", beText: beText, regularNet: regularNet };
-    }
-    if (diff >= 0.5 || ((taxType === "세금우대" || taxType === "비과세") && ratePct >= 5.0 && !(trendMode === "down" && months <= 6))) {
-      return { level: "good", badge: "추천", score: Math.max(80, score), headline: benchLabel + "보다 유리합니다", reason: benchLabel + "(" + bench.toFixed(2) + "%) 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(2) + "%p · 세후 약 " + fmtWon(regularNet) + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
-    }
-    if (diff < -0.5 || (trendMode === "down" && months <= 6 && diff < 0.5)) {
-      return { level: "caution", badge: "비추천", score: Math.min(35, score), headline: trendMode === "down" && months <= 6 ? "하락장 단기 재예치가 불리합니다" : benchLabel + "보다 낮습니다", reason: benchLabel + "(" + bench.toFixed(2) + "%) 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(2) + "%p" + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
-    }
-    return { level: "fair", badge: "보통", score: score, headline: benchLabel + "과 비슷한 수준입니다", reason: "세후 이자 약 " + fmtWon(regularNet) + (trendNote ? " · " + trendNote : "."), beText: beText, regularNet: regularNet };
+    return { level: "fair", badge: numericBadge, score: score, headline: numericSummary, reason: metricReason, beText: beText, regularNet: regularNet, afterTaxRate: afterTaxRate, maturityTotal: maturityTotal };
   }
 
   function renderTrend() {
-    var mode = state.prefs.trendMode || "flat";
-    document.querySelectorAll("#trendSeg .seg-btn").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-trend") === mode);
-    });
-    var wInfo = calcWeightedRate();
-    document.getElementById("trendHint").textContent = wInfo.hasData
-      ? ("내 적금 평균 연 " + wInfo.avg.toFixed(2) + "%")
-      : ("직접 입력 기준 연 " + (Number(state.prefs.benchRate) || 3.5).toFixed(2) + "%");
-    var ruleEl = document.getElementById("trendRuleNote");
-    if (ruleEl) {
-      if (mode === "down") ruleEl.textContent = "판정 기준: 만기 후 금리 하락 가정 → 12개월 이상 장기 확정에 가점";
-      else if (mode === "up") ruleEl.textContent = "판정 기준: 만기 후 금리 상승 가정 → 6개월 단기 회전에 가점 (장기는 변동폭 이상 우대)";
-      else ruleEl.textContent = "(참고용) 금리 변동 가정 및 파킹·보유 평균 대비 비교 기준 · 추세 반영 없음";
-    }
+    state.prefs.trendMode = "flat";
+    state.prefs.trendShift = 0;
   }
 
   function fetchLiveDeals(isManual) {
@@ -4202,9 +4748,10 @@
             ? (atTxt + " · 기본 " + s.baseRate.toFixed(2) + "% (최고 " + s.maxRate.toFixed(2) + "%)")
             : (atTxt + " · 최고 " + s.maxRate.toFixed(2) + "%"));
         var netBasisShort = fmtMan(s.monthlyBasis).replace(/ 원$/, "");
+        var maturityNet = s.monthlyBasis * s.term + s.ev.regularNet;
         var netLabel = s.hasLimit
-          ? ("월 " + netBasisShort + " · " + s.term + "개월 누적 세후 " + fmtMan(s.ev.regularNet))
-          : ("월 100만 가정 · " + s.term + "개월 누적 세후 " + fmtMan(s.ev.regularNet));
+          ? ("월 " + netBasisShort + " · 세후 +" + fmtMan(s.ev.regularNet) + " · 실수령 " + fmtMan(maturityNet))
+          : ("월 100만 가정 · 세후 +" + fmtMan(s.ev.regularNet) + " · 실수령 " + fmtMan(maturityNet));
         var isOpen = state.expandedDealKey === s.key;
         var detailHtml = "";
         if (isOpen) {
@@ -4299,7 +4846,7 @@
     bEl.textContent = ev.badge;
     var pTotal = monthly * months;
     document.getElementById("verdictHeadline").textContent = "세후 이자 +" + fmtWon(ev.regularNet) + " · 실수령 " + fmtWon(pTotal + ev.regularNet);
-    document.getElementById("verdictReason").textContent = "(기준금리 참고) " + ev.headline + (ev.reason ? " — " + ev.reason : "");
+    document.getElementById("verdictReason").textContent = ev.reason;
     document.getElementById("verdictBreakEven").textContent = ev.beText;
     var pCustomPanel = document.getElementById("promoCustomPanel");
     if (pCustomPanel) pCustomPanel.hidden = (sched !== "custom");
@@ -4405,6 +4952,36 @@
         tipEl.textContent = "일반과세 대비 세금 약 " + fmtWon(gainVsGen2) + " 절약 중이에요.";
       } else {
         tipEl.textContent = "";
+      }
+    }
+    var swWrap = document.getElementById("editSwitchWrap");
+    var swSub = document.getElementById("editSwitchSummarySub");
+    var swVerd = document.getElementById("editSwitchVerdict");
+    var swDesc = document.getElementById("editSwitchDesc");
+    if (swWrap && swSub && swVerd) {
+      var editIdVal = document.getElementById("editId").value;
+      if (editIdVal && amtVal > 0) {
+        var top = getTopOnlineDeal();
+        var exitInp = document.getElementById("editEarlyExitRate");
+        var exitRate = exitInp ? (Number(exitInp.value) || 0) : 0.3;
+        var res = calcSwitchAnalysis({
+          amount: amtVal,
+          rate: document.getElementById("editRate").value,
+          taxType: document.getElementById("editTax").value,
+          termMonths: document.getElementById("editTermMonths").value,
+          firstMaturity: document.getElementById("editFirstMat").value,
+          delayMaturity: document.getElementById("editDelayMat").value
+        }, top, exitRate);
+        swSub.textContent = res.betterToSwitch ? ("+" + fmtMan(res.netDiff) + " 이득") : "그대로 유지 유리";
+        swSub.className = "clean-summary-sub num " + (res.betterToSwitch ? "good" : "");
+        if (swDesc) swDesc.textContent = "남은 기간 약 " + res.remDays + "일 · 비교 대상: " + top.name + " (연 " + top.rate.toFixed(2) + "%)";
+        swVerd.className = "switch-verdict num " + (res.betterToSwitch ? "good" : "stay");
+        swVerd.textContent = res.betterToSwitch
+          ? ("중도해지 손실(약 " + fmtMan(res.penalty) + ") 반영해도 +" + fmtMan(res.netDiff) + " 이득")
+          : ("중도해지 손실(약 " + fmtMan(res.penalty) + ") 감안 시 그대로 유지 유리 (" + fmtMan(res.netDiff) + ")");
+        swWrap.classList.remove("hidden");
+      } else {
+        swWrap.classList.add("hidden");
       }
     }
   }
@@ -4776,6 +5353,7 @@
     renderGoal();
     renderTrend();
     renderLiveDeals();
+    renderDealsSwitchPanel();
     renderPromo();
   }
 
@@ -4877,29 +5455,35 @@
       renderGoal();
     });
 
-    // Trend controls
-    document.getElementById("trendSeg").addEventListener("click", function (e) {
-      var b = e.target.closest(".seg-btn[data-trend]");
-      if (!b) return;
-      state.prefs.trendMode = b.getAttribute("data-trend");
-      saveState();
-      renderTrend();
-      renderLiveDeals();
-      renderPromo();
-    });
-    document.getElementById("trendShiftInput").addEventListener("input", function () {
-      state.prefs.trendShift = Math.max(0, Number(this.value) || 0);
-      saveState();
-      renderLiveDeals();
-      renderPromo();
-    });
-    document.getElementById("trendBenchInput").addEventListener("input", function () {
-      state.prefs.benchRate = Math.max(0, Number(this.value) || 0);
-      saveState();
-      renderTrend();
-      renderLiveDeals();
-      renderPromo();
-    });
+    // Other asset inputs
+    var oaInput = document.getElementById("otherAssetInput");
+    if (oaInput) {
+      oaInput.addEventListener("input", function () {
+        state.prefs.otherAssetAmt = parseKrAmount(this.value) || 0;
+        saveState();
+        renderOtherAssets();
+      });
+    }
+    var oaClr = document.getElementById("otherAssetClearBtn");
+    if (oaClr) {
+      oaClr.addEventListener("click", function () {
+        state.prefs.otherAssetAmt = 0;
+        if (oaInput) oaInput.value = "";
+        saveState();
+        renderOtherAssets();
+      });
+    }
+
+    // Modal early exit rate
+    var modalExitInp = document.getElementById("editEarlyExitRate");
+    if (modalExitInp) {
+      modalExitInp.addEventListener("input", function () {
+        state.prefs.earlyExitRate = Math.max(0, Number(this.value) || 0);
+        saveState();
+        updateModalPreview();
+        renderDealsSwitchPanel();
+      });
+    }
 
     var pNextBtn = document.getElementById("profitNextBtn");
     if (pNextBtn) pNextBtn.addEventListener("click", function () { switchTab("todo"); });
@@ -5335,8 +5919,10 @@
     document.getElementById("goalTargetInput").value = formatKoreanKRW(state.prefs.goalTarget, false).replace(/ 원$/, "");
     document.getElementById("goalRateInput").value = state.prefs.goalRate;
     document.getElementById("goalTaxSelect").value = state.prefs.goalTax;
-    document.getElementById("trendShiftInput").value = state.prefs.trendShift;
-    document.getElementById("trendBenchInput").value = state.prefs.benchRate;
+    var initOa = document.getElementById("otherAssetInput");
+    if (initOa && state.prefs.otherAssetAmt > 0) initOa.value = formatKoreanKRW(state.prefs.otherAssetAmt, false).replace(/ 원$/, "");
+    var initExit = document.getElementById("editEarlyExitRate");
+    if (initExit) initExit.value = (state.prefs.earlyExitRate !== undefined && state.prefs.earlyExitRate !== null) ? state.prefs.earlyExitRate : 0.3;
     function parseUrlLimit(raw) {
       if (!raw) return 0;
       var s = String(raw).trim();
