@@ -602,6 +602,9 @@
     width: 0%;
   }
 
+  .goal-eta { margin: 12px 0 10px; }
+  .goal-eta-val { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .goal-scen { font-size: 12px; color: var(--text-sub); margin-top: 2px; word-break: keep-all; }
   .kpi-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2086,17 +2089,22 @@
       </div>
       <div class="goal-track"><div class="goal-fill" id="goalProgressBar"></div></div>
 
+      <div class="goal-eta">
+        <div class="kpi-label">기준 달성 예상</div>
+        <div class="goal-eta-val num" id="goalEta">-</div>
+        <div class="goal-scen num" id="goalScenario"></div>
+      </div>
       <div class="kpi-row">
         <div class="kpi">
-          <div class="kpi-label">예상 도달 시점</div>
-          <div class="kpi-val num" id="goalEta">-</div>
+          <div class="kpi-label">보유 만기 반영 원금</div>
+          <div class="kpi-val num" id="goalHeldPrincipal">0원</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">평균 월 납입 페이스</div>
+          <div class="kpi-label">추가 유입 원금</div>
           <div class="kpi-val num" id="goalNeedPrincipal">0원</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">예상 세후 이자 합계</div>
+          <div class="kpi-label">누적 예상 세후 이자</div>
           <div class="kpi-val num" id="goalNeedInterest">0원</div>
         </div>
       </div>
@@ -2121,6 +2129,17 @@
         </div>
       </div>
 
+      <details class="clean-details" style="margin-top:10px;">
+        <summary><span class="clean-summary-main"><span>계산 가정</span><span class="clean-summary-sub num" id="goalAssumeSub">공백 3일</span></span></summary>
+        <div class="clean-details-body">
+          <div class="field">
+            <label class="label" for="goalGapInput">재투자 평균 공백일</label>
+            <input type="number" id="goalGapInput" class="input num" min="0" max="90" step="1" value="3" inputmode="numeric">
+          </div>
+          <div class="amt-hint" id="goalAssumeNote" style="margin-top:6px;"></div>
+        </div>
+      </details>
+
       <div class="inflow-box">
         <div class="card-head" style="margin-bottom:4px;">
           <span class="label" style="margin:0;">추가 적금 유입 (매달 변동 · 신규 적금·추가 납입)</span>
@@ -2140,11 +2159,11 @@
         <table class="ledger">
           <thead>
             <tr>
-              <th>선납이연 회전</th>
-              <th class="num">회전 시작액</th>
-              <th class="num">추가 납입</th>
+              <th>기간</th>
+              <th class="num">시작 자산</th>
+              <th class="num">추가 유입</th>
               <th class="num">세후 이자</th>
-              <th class="num">회전 말 자산</th>
+              <th class="num">기간 말 자산</th>
             </tr>
           </thead>
           <tbody id="goalCycleBody"></tbody>
@@ -3108,6 +3127,7 @@
       goalMonthly: 1000000,
       goalRate: 4.5,
       goalTax: "세금우대",
+      goalGapDays: 3,
       trendMode: "flat",
       trendShift: 0,
       benchRate: 3.5,
@@ -4281,6 +4301,145 @@
     }).join("");
   }
 
+  /* 목표 달성 시뮬레이션 (화면과 분리한 순수 계산)
+     - 보유 계좌: 실제 만기일에 원금+세후 이자가 들어와 12개월 단위로 재투자(복리)
+     - 추가 유입: 날짜가 되면 원금으로 더해지고 같은 방식으로 운용
+     - 세금우대 원금 합계 3,000만 원 초과분은 일반과세
+     - 이자는 만기에 한 번에 반영 */
+  var GOAL_PREF_LIMIT = 30000000;
+  var GOAL_HORIZON_MONTHS = 480;
+
+  function simulateGoal(o) {
+    var today = o.today;
+    var horizon = addMonths(today, GOAL_HORIZON_MONTHS);
+    var accounts = o.accounts.map(function (a) {
+      return { principal: a.principal, counted: a.principal, net: a.net, date: a.date, pref: a.pref, matured: false, out: [] };
+    });
+    (o.links || []).forEach(function (l) {
+      accounts[l.from].out.push(l);
+      accounts[l.to].counted -= l.amount; // 앞 계좌 만기금으로 낼 부분은 그때 옮겨 담는다
+    });
+    var lots = [];
+    var events = [];
+    var total = accounts.reduce(function (s, a) { return s + a.counted; }, 0);
+    var held = total;
+    var inflowSum = 0;
+    var reach = total >= o.target ? { date: today, held: held, inflow: 0, interest: 0, now: true } : null;
+    var years = [];
+
+    accounts.forEach(function (a, i) {
+      if (a.date) events.push({ date: a.date < today ? today : a.date, order: 0, type: "mature", i: i });
+    });
+    o.inflows.forEach(function (f) {
+      events.push({ date: f.date < today ? today : f.date, order: 1, type: "inflow", amount: f.amount });
+    });
+
+    function prefUsed() {
+      var used = accounts.reduce(function (s, a) { return s + (!a.matured && a.pref ? a.principal : 0); }, 0);
+      return lots.reduce(function (s, l) { return s + l.pref; }, used);
+    }
+    function invest(amount, date, reinvest) {
+      if (!(amount > 0)) return;
+      var pref = o.taxType === "세금우대" ? Math.min(amount, Math.max(0, GOAL_PREF_LIMIT - prefUsed())) : 0;
+      var lot = { amount: amount, pref: pref, reinvest: reinvest };
+      lots.push(lot);
+      events.push({ date: addMonths(date, 12), order: 0, type: "rotate", lot: lot });
+    }
+    function yearOf(date) {
+      var k = 0;
+      while (date > addMonths(today, 12 * (k + 1))) k++;
+      while (years.length <= k) {
+        var prev = years.length ? years[years.length - 1].end : held;
+        years.push({ start: prev, add: 0, interest: 0, end: prev });
+      }
+      return years[k];
+    }
+
+    while (events.length) {
+      events.sort(function (x, y) { return (x.date - y.date) || (x.order - y.order); });
+      var ev = events.shift();
+      if (ev.date > horizon) break;
+      if (reach && ev.date > addMonths(today, 120)) break;
+      var yr = yearOf(ev.date);
+      var add = 0;
+      var interest = 0;
+      if (ev.type === "inflow") {
+        add = ev.amount;
+        inflowSum += add;
+        total += add;
+        invest(add, ev.date, false);
+      } else if (ev.type === "mature") {
+        var a = accounts[ev.i];
+        a.matured = true;
+        interest = a.net;
+        total += interest;
+        var cash = a.counted + a.net;
+        a.out.forEach(function (l) {
+          cash -= l.amount;
+          accounts[l.to].counted += l.amount;
+        });
+        invest(cash, ev.date, true);
+      } else {
+        var lot = ev.lot;
+        lots.splice(lots.indexOf(lot), 1);
+        var frac = lot.reinvest ? Math.max(0, 1 - o.gapDays / 365) : 1;
+        var gross = lot.amount * (o.ratePct / 100) * frac;
+        var net = o.taxType === "세금우대"
+          ? lot.pref * (o.ratePct / 100) * frac * (1 - taxRateOf("세금우대")) + (lot.amount - lot.pref) * (o.ratePct / 100) * frac * (1 - taxRateOf("일반과세"))
+          : gross * (1 - taxRateOf(o.taxType));
+        interest = Math.round(net);
+        total += interest;
+        invest(lot.amount + interest, ev.date, true);
+      }
+      yr.add += add;
+      yr.interest += interest;
+      yr.end = total;
+      if (!reach && total >= o.target) {
+        reach = { date: ev.date, held: held, inflow: inflowSum, interest: total - held - inflowSum, now: false };
+      }
+    }
+    return { reach: reach, held: held, inflow: inflowSum, total: total, years: years };
+  }
+
+  /* 장부 → 시뮬레이션 입력. 만기 후 '옮길 곳'이 아직 다 안 낸 다음 계좌면 중복 계산하지 않도록 연결 */
+  function buildGoalAccounts() {
+    var active = state.items.filter(function (x) { return !x.paused && !x.completed; });
+    var accounts = active.map(function (x) {
+      var principal = Math.max(0, Number(x.amount) || 0);
+      return {
+        principal: principal,
+        net: calcAnnualInterest(x).net,
+        date: parseDateISO(x.delayMaturity || x.firstMaturity || ""),
+        pref: normalizeTax(x.taxType) === "세금우대"
+      };
+    });
+    var unpaid = active.map(function (x, i) {
+      return x.fullyPaid ? 0 : Math.max(0, accounts[i].principal - Math.max(0, Number(x.monthly) || 0));
+    });
+    var links = [];
+    active.forEach(function (x, i) {
+      var src = accounts[i];
+      if (!x.moveTo || !src.date) return;
+      var left = src.principal + src.net;
+      parseMoveToSplits(x.moveTo, 0).forEach(function (sp) {
+        var hit = matchActiveAccountByLabel(sp.target, x.id);
+        var j = hit ? active.indexOf(hit) : -1;
+        if (j < 0 || !accounts[j].date || accounts[j].date <= src.date) return;
+        var amount = Math.min(left, unpaid[j], sp.amount > 0 ? sp.amount : left);
+        if (amount <= 0) return;
+        links.push({ from: i, to: j, amount: amount });
+        left -= amount;
+        unpaid[j] -= amount;
+      });
+    });
+    return { accounts: accounts, links: links };
+  }
+
+  function goalMonthsText(date, today) {
+    var m = (date.getFullYear() - today.getFullYear()) * 12 + (date.getMonth() - today.getMonth());
+    return { ym: date.getFullYear() + "년 " + (date.getMonth() + 1) + "월", left: Math.max(0, m) };
+  }
+
   function renderGoal() {
     renderInflows();
     var target = Math.max(1000000, Number(state.prefs.goalTarget) || 100000000);
@@ -4294,79 +4453,68 @@
     var gHint = document.getElementById("goalTargetHint");
     if (gHint) gHint.textContent = formatKoreanKRW(target, false);
 
-    var current = calcTotalPrincipal();
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var gapDays = Math.max(0, Math.min(90, Number(state.prefs.goalGapDays) || 0));
+    var book = buildGoalAccounts();
+    var inflows = state.inflows.map(function (f) {
+      return { date: parseDateISO(f.date) || today, amount: Math.max(0, Number(f.amount) || 0) };
+    }).filter(function (f) { return f.amount > 0; });
+    function run(rate) {
+      return simulateGoal({ today: today, target: target, ratePct: Math.max(0, rate), taxType: taxType, gapDays: gapDays,
+        accounts: book.accounts, links: book.links, inflows: inflows });
+    }
+    var base = run(ratePct);
+
+    var current = base.held;
     var pct = Math.min(100, (current / target) * 100);
     document.getElementById("goalProgressPct").textContent = pct.toFixed(1) + "%";
     document.getElementById("goalProgressAmt").textContent = fmtWon(current) + " / " + fmtMan(target);
     document.getElementById("goalProgressBar").style.width = pct.toFixed(1) + "%";
 
-    var netRate = (ratePct / 100) * (1 - tax);
-    var now = new Date();
-    var nowMs = now.getTime();
-    var monthMs = 30.4375 * 86400000;
-
-    var totalInflow = 0;
-    var minM = Infinity;
-    var maxM = 0;
-    var inflowEvents = state.inflows.map(function (f) {
-      var amt = Math.max(0, Number(f.amount) || 0);
-      totalInflow += amt;
-      var d = parseDateISO(f.date) || now;
-      var mOffset = Math.max(0, (d.getTime() - nowMs) / monthMs);
-      if (mOffset < minM) minM = mOffset;
-      if (mOffset > maxM) maxM = mOffset;
-      var cycleIdx = Math.floor(mOffset / 12) + 1;
-      var monthInCycle = mOffset % 12;
-      var earnFrac = Math.max(0.08, (12 - monthInCycle) / 12);
-      return { cycle: cycleIdx, amount: amt, earnFrac: earnFrac };
-    });
-
-    var spanMonths = inflowEvents.length > 0 ? Math.max(1, Math.round(maxM - minM) + 1) : 0;
-    var avgMonthlyPace = spanMonths > 0 ? Math.round(totalInflow / spanMonths) : 0;
-
-    var balance = current;
-    var totalNetInt = 0;
-    var cycles = 0;
-    var rows = [];
-
-    if (current >= target) {
-      document.getElementById("goalEta").textContent = "달성 완료";
-    } else if (inflowEvents.length === 0 && (balance <= 0 || netRate <= 0)) {
-      document.getElementById("goalEta").textContent = "추가 적금 입력 필요";
-    } else {
-      while (balance < target && cycles < 30) {
-        cycles += 1;
-        var startBal = balance;
-        var yrExtra = 0;
-        var yrExtraInt = 0;
-        inflowEvents.forEach(function (ev) {
-          if (ev.cycle === cycles) {
-            yrExtra += ev.amount;
-            yrExtraInt += ev.amount * netRate * ev.earnFrac;
-          }
-        });
-        var yrInt = Math.round((startBal * netRate) + yrExtraInt);
-        balance = startBal + yrExtra + yrInt;
-        totalNetInt += yrInt;
-        if (cycles <= 10) {
-          rows.push(
-            '<tr>' +
-              '<td>' + cycles + '회전 (' + (cycles * 12) + '개월)</td>' +
-              '<td class="num">' + fmtMan(startBal) + '</td>' +
-              '<td class="num">' + (yrExtra > 0 ? fmtMan(yrExtra) : "-") + '</td>' +
-              '<td class="num">' + fmtMan(yrInt) + '</td>' +
-              '<td class="num"><strong>' + fmtMan(balance) + '</strong></td>' +
-            '</tr>'
-          );
-        }
-      }
-      document.getElementById("goalEta").textContent = balance >= target
-        ? ("약 " + (cycles * 12) + "개월 (" + cycles + "회전)")
-        : "30회전 초과";
+    var empty = current <= 0 && inflows.length === 0;
+    function etaText(sim) {
+      if (empty) return "-";
+      if (!sim.reach) return "40년 내 미달";
+      if (sim.reach.now) return "달성 완료";
+      var t = goalMonthsText(sim.reach.date, today);
+      return t.ym + " (" + (t.left > 0 ? t.left + "개월" : "이번 달") + ")";
     }
+    var etaEl = document.getElementById("goalEta");
+    if (empty) etaEl.textContent = "추가 적금 입력 필요";
+    else if (base.reach && !base.reach.now) {
+      var bt = goalMonthsText(base.reach.date, today);
+      etaEl.textContent = bt.ym + " · " + (bt.left > 0 ? bt.left + "개월 남음" : "이번 달");
+    } else etaEl.textContent = etaText(base);
+    document.getElementById("goalScenario").textContent = empty ? "" :
+      "보수 -0.5%p " + etaText(run(ratePct - 0.5)) + " / 기준 " + etaText(base) + " / 공격 +0.5%p " + etaText(run(ratePct + 0.5));
 
-    document.getElementById("goalNeedPrincipal").textContent = inflowEvents.length === 1 && totalInflow > 0 ? ("일시 유입 " + fmtMan(totalInflow)) : (avgMonthlyPace > 0 ? (fmtMan(avgMonthlyPace) + "/월") : "0원/월");
-    document.getElementById("goalNeedInterest").textContent = fmtMan(totalNetInt);
+    // 달성 시점의 구성 (40년 내 미달이면 마지막 시점 기준)
+    var parts = base.reach || { held: base.held, inflow: base.inflow, interest: base.total - base.held - base.inflow };
+    document.getElementById("goalHeldPrincipal").textContent = fmtMan(parts.held);
+    document.getElementById("goalNeedPrincipal").textContent = fmtMan(parts.inflow);
+    document.getElementById("goalNeedInterest").textContent = fmtMan(parts.interest);
+
+    var undated = book.accounts.filter(function (a) { return !a.date; }).length;
+    var linked = book.links.reduce(function (s, l) { return s + l.amount; }, 0);
+    document.getElementById("goalAssumeSub").textContent = "공백 " + gapDays + "일";
+    document.getElementById("goalAssumeNote").textContent =
+      "만기금은 12개월 단위로 기준 금리에 재투자하고, 이자는 만기에 반영합니다. " +
+      (taxType === "세금우대" ? "세금우대 원금 3,000만 원 초과분은 일반과세(15.4%)로 계산합니다. " : "") +
+      "±0.5%p는 재투자·추가 유입 금리에만 적용합니다." +
+      (linked > 0 ? " 다음 계좌로 옮기는 " + fmtMan(linked) + "은 한 번만 셉니다." : "") +
+      (undated > 0 ? " 만기일이 없는 " + undated + "건은 원금만 반영합니다." : "");
+
+    var shownYears = base.reach ? (base.reach.now ? 0 : base.years.findIndex(function (y) { return y.end >= target; }) + 1) : base.years.length;
+    var rows = base.years.slice(0, Math.min(10, shownYears)).map(function (y, i) {
+      return '<tr>' +
+        '<td>' + (i + 1) + '년차</td>' +
+        '<td class="num">' + fmtMan(y.start) + '</td>' +
+        '<td class="num">' + (y.add > 0 ? fmtMan(y.add) : "-") + '</td>' +
+        '<td class="num">' + fmtMan(y.interest) + '</td>' +
+        '<td class="num"><strong>' + fmtMan(y.end) + '</strong></td>' +
+      '</tr>';
+    });
     // 수익 극대화 핵심 3카드 계산
     var maxActive = state.items.filter(function (x) { return !x.paused && !x.completed; });
     var cumNet = 0;
@@ -4435,7 +4583,7 @@
 
     document.getElementById("goalCycleBody").innerHTML = rows.length > 0
       ? rows.join("")
-      : '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:14px;">아래에 변동 추가 적금 유입을 입력하면 예상 회전이 계산됩니다.</td></tr>';
+      : '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:14px;">' + (base.reach && base.reach.now ? "이미 목표를 달성했습니다." : "장부에 적금을 등록하거나 추가 유입을 입력하면 연도별 흐름이 계산됩니다.") + '</td></tr>';
   }
 
   /* ④ 특판 비교 + 금리 추세 + 손익분기 금리 */
@@ -5479,12 +5627,14 @@
     });
 
     // Goal controls
-    ["goalTargetInput", "goalRateInput", "goalTaxSelect"].forEach(function (id) {
+    ["goalTargetInput", "goalRateInput", "goalTaxSelect", "goalGapInput"].forEach(function (id) {
       document.getElementById(id).addEventListener("input", function () {
         var parsedTarget = parseKrAmount(document.getElementById("goalTargetInput").value);
         state.prefs.goalTarget = parsedTarget > 0 ? parsedTarget : 100000000;
         state.prefs.goalRate = Number(document.getElementById("goalRateInput").value) || 0;
         state.prefs.goalTax = document.getElementById("goalTaxSelect").value;
+        var gapRaw = document.getElementById("goalGapInput").value;
+        state.prefs.goalGapDays = gapRaw === "" ? 3 : Math.max(0, Math.min(90, Math.round(Number(gapRaw) || 0)));
         saveState();
         renderGoal();
       });
@@ -5999,6 +6149,7 @@
     document.getElementById("goalTargetInput").value = formatKoreanKRW(state.prefs.goalTarget, false).replace(/ 원$/, "");
     document.getElementById("goalRateInput").value = state.prefs.goalRate;
     document.getElementById("goalTaxSelect").value = state.prefs.goalTax;
+    document.getElementById("goalGapInput").value = state.prefs.goalGapDays;
     var initOa = document.getElementById("otherAssetInput");
     if (initOa && state.prefs.otherAssetAmt > 0) initOa.value = formatKoreanKRW(state.prefs.otherAssetAmt, false).replace(/ 원$/, "");
     var initExit = document.getElementById("editEarlyExitRate");
