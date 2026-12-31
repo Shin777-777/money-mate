@@ -787,6 +787,9 @@
     justify-content: center;
     background: var(--surface);
   }
+  .deals-more-row { display: flex; gap: 8px; }
+  .deals-fold-btn { flex: 0 0 auto; width: auto; }
+  .deals-more-row .deals-fold-btn:only-child { flex: 1; }
   .prod-name, .prod-sub, .deal-name, .deal-meta, .todo-text, .goal-title {
     word-break: keep-all;
   }
@@ -4857,10 +4860,15 @@
           '</div>'
         );
       }).join("");
+      var moreHtml = "";
       if (remainingLive > 0) {
         var nextAdd = Math.min(20, remainingLive);
-        rowsHtml += '<button type="button" class="btn deals-more-btn" data-load-more-deals="1">더 보기 (+' + nextAdd + '건 · 남은 ' + remainingLive + '건)</button>';
+        moreHtml += '<button type="button" class="btn deals-more-btn" data-load-more-deals="1">더 보기 (+' + nextAdd + '건 · 남은 ' + remainingLive + '건)</button>';
       }
+      if (shownLive.length > 20) {
+        moreHtml += '<button type="button" class="btn deals-more-btn deals-fold-btn" data-fold-deals="1">접기 (상위 20건)</button>';
+      }
+      if (moreHtml) rowsHtml += '<div class="deals-more-row">' + moreHtml + '</div>';
       listEl.innerHTML = rowsHtml;
       return;
     }
@@ -5570,6 +5578,13 @@
       if (moreBtn) {
         state.dealsVisibleCount = (Number(state.dealsVisibleCount) || 20) + 20;
         renderLiveDeals();
+        return;
+      }
+      if (e.target.closest("[data-fold-deals]")) {
+        state.dealsVisibleCount = 20;
+        state.expandedDealKey = "";
+        renderLiveDeals();
+        document.getElementById("dealFilterChips").scrollIntoView({ block: "start" });
         return;
       }
       var delBtn = e.target.closest("[data-del-saved]");
