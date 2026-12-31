@@ -1880,6 +1880,64 @@
     .goal-max-val { font-size: 19px; }
   }
 
+  /* 모바일: 가로 스크롤 없이 */
+  *, *::before, *::after { box-sizing: border-box; }
+  .seg-t + .seg-t::before, .deal-aftertax + .seg-t::before { content: " · "; }
+  .seg-t, .nw { white-space: nowrap; }
+  .badge, .seg-btn, .btn, .tab, .coop-chip, .owner-tag, .holiday-badge { white-space: nowrap; }
+  input, select, textarea { max-width: 100%; min-width: 0; }
+  .shell, .panel, .card, .clean-details, .clean-details-body, .field, .form-grid > *, .kpi, .goal-max-card { min-width: 0; max-width: 100%; }
+  .prod-name, .prod-sub, .deal-name, .deal-meta, .deal-detail-grid dd, .todo-text, .check-text, .inflow-item > span, .opt-row, .amt-hint { overflow-wrap: anywhere; }
+
+  @media (max-width: 640px) {
+    .header { flex-wrap: wrap; }
+    .title-wrap { flex-wrap: wrap; row-gap: 2px; }
+    .year-strip { flex-wrap: wrap; overflow-x: visible; }
+    .year-box { min-width: 0; flex: 1 1 140px; }
+    .goal-scen .seg-t { display: block; }
+    .goal-scen .seg-t::before { content: none !important; }
+    .goal-progress-head, .tax-gauge-head { flex-wrap: wrap; gap: 2px 8px; }
+
+    .opt-row { flex-direction: column; }
+    .gap-warn { white-space: normal; }
+    .inflow-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+    .inflow-item > span:nth-child(2) { order: -1; flex: 0 0 100%; }
+
+    /* 특판 카드: 금리·세후·실수령은 아래 줄에 */
+    .deal-right { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
+    .deal-rate { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+    .deal-rate .deal-aftertax { white-space: nowrap; font-size: 16px; font-weight: 800; }
+    .deal-rate .seg-t { font-size: 12px; color: var(--text-sub); font-weight: 600; }
+    .deal-net { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+    .deal-rate .seg-t::before, .deal-net .seg-t::before { content: none !important; }
+    .deal-name { min-width: 0; }
+
+    /* 표 → 카드 */
+    #ledgerTableWrap, #goalCycleWrap, #pastePreviewWrap .table-wrap { overflow: visible; }
+    #ledgerTableWrap thead, #goalCycleWrap thead, #pastePreviewWrap thead { display: none; }
+    #ledgerTableWrap table, #ledgerTableWrap tbody, #goalCycleWrap table, #goalCycleWrap tbody, #pastePreviewWrap table, #pastePreviewWrap tbody { display: block; width: 100%; }
+    #ledgerTableWrap tr, #goalCycleWrap tr, #pastePreviewWrap tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    #ledgerTableWrap tr:last-child, #goalCycleWrap tr:last-child { border-bottom: none; }
+    #ledgerTableWrap table.ledger td, #goalCycleWrap table.ledger td, #pastePreviewWrap table.ledger td { display: block; min-width: 0; padding: 0; border: 0; text-align: left; }
+    #ledgerTableWrap td::before, #goalCycleWrap td::before, #pastePreviewWrap td::before { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    #ledgerTableWrap td:nth-child(1), #ledgerTableWrap td:nth-child(7), #ledgerTableWrap td:nth-child(8), #goalCycleWrap td:nth-child(1), #goalCycleWrap td[colspan], #pastePreviewWrap td:nth-child(1) { grid-column: 1 / -1; }
+    #ledgerTableWrap td:nth-child(8) { text-align: right; }
+    #ledgerTableWrap td:nth-child(2)::before { content: "금리 · 과세"; }
+    #ledgerTableWrap td:nth-child(3)::before { content: "최초만기"; }
+    #ledgerTableWrap td:nth-child(4)::before { content: "지연만기"; }
+    #ledgerTableWrap td:nth-child(5)::before { content: "원금"; }
+    #ledgerTableWrap td:nth-child(6)::before { content: "세후 예상액"; }
+    #ledgerTableWrap td:nth-child(7)::before { content: "옮길 곳"; }
+    #goalCycleWrap td:nth-child(2)::before { content: "시작 자산"; }
+    #goalCycleWrap td:nth-child(3)::before { content: "추가 유입"; }
+    #goalCycleWrap td:nth-child(4)::before { content: "세후 이자"; }
+    #goalCycleWrap td:nth-child(5)::before { content: "기간 말 자산"; }
+    #pastePreviewWrap td:nth-child(2)::before { content: "금액"; }
+    #pastePreviewWrap td:nth-child(3)::before { content: "금리"; }
+    #pastePreviewWrap td:nth-child(4)::before { content: "최초만기"; }
+    #pastePreviewWrap td:nth-child(5)::before { content: "지연만기"; }
+    #pastePreviewWrap td:nth-child(6)::before { content: "과세"; }
+  }
 </style>
 </head>
 <body>
@@ -2167,7 +2225,7 @@
         <div class="inflow-list hidden" id="inflowList"></div>
       </div>
 
-      <div class="table-wrap" style="margin-top:12px;">
+      <div class="table-wrap" id="goalCycleWrap" style="margin-top:12px;">
         <table class="ledger">
           <thead>
             <tr>
@@ -3143,7 +3201,7 @@
     savedDeals: [],
     dealsUpdatedAt: "",
     dealsMode: "idle",
-    dealsVisibleCount: 20,
+    dealsVisibleCount: 10,
     expandedDealKey: "", 
     prefs: {
       goalTarget: 100000000,
@@ -3917,7 +3975,7 @@
       '<div class="opt-best">추천: ' + escapeHtml(top.label) + ' · 세후 총이자 ' + fmtWon(top.total) + (tie.length > 1 ? ' (동률 ' + tie.length + '개)' : '') + '</div>' +
       list.map(function (c) {
         var when = c.deposits.map(function (d) { return (d.month + 1) + "개월차 " + fmtMan(d.amount); }).join(", ");
-        return '<div class="opt-row"><span><strong>' + escapeHtml(c.label) + '</strong> ' + escapeHtml(when) + '</span><span class="num">적금 ' + fmtWon(c.savingNet) + ' + 대기 ' + fmtWon(c.waiting) + ' = <strong>' + fmtWon(c.total) + '</strong></span></div>';
+        return '<div class="opt-row"><span><strong>' + escapeHtml(c.label) + '</strong> ' + escapeHtml(when) + '</span><span class="num"><span class="nw">적금 ' + fmtWon(c.savingNet) + '</span> <span class="nw">+ 대기 ' + fmtWon(c.waiting) + '</span> <span class="nw">= <strong>' + fmtWon(c.total) + '</strong></span></span></div>';
       }).join("") +
       '<div class="amt-hint" style="margin-top:6px;">정액적립식 선납이연(선납일수 ≥ 이연일수) 기준입니다. 상품이 선납이연을 허용하는지 확인하세요.</div>' +
       '<button type="button" class="btn btn-sm btn-primary" data-ratio-add="' + escapeHtml(top.key) + '" style="margin-top:8px;">' + escapeHtml(top.label) + ' 장부에 넣기</button>';
@@ -4006,7 +4064,7 @@
     var waitingSum = 0;
     var rows = pending.map(function (p) {
       waitingSum += p.lump.amount;
-      var head = '<span><strong>' + escapeHtml(formatAssetTitle(p.item) || "적금") + '</strong> 대기 ' + fmtMan(p.lump.amount) +
+      var head = '<span><strong>' + escapeHtml(formatAssetTitle(p.item) || "적금") + '</strong> <span class="nw">대기 ' + fmtMan(p.lump.amount) + '</span>' +
         (p.lump.date ? ' · ' + escapeHtml(formatDateWithDow(fmtDateISO(p.lump.date))) + ' 납입 (' + p.lump.basis + ')' : ' · 만기일 입력 필요') + '</span>';
       if (!p.lump.date) return '<div class="opt-row">' + head + '</div>';
       var left = fullMonthsBetween(today, p.lump.date);
@@ -4016,7 +4074,7 @@
         var net = Math.round(p.lump.amount * (dep.rate / 100) * (dep.term / 12) * (1 - 0.154));
         var idle = Math.max(0, Math.round((p.lump.date - addMonths(today, dep.term)) / 86400000));
         extra += net;
-        tail = escapeHtml(dep.name) + ' (' + dep.term + '개월 연 ' + formatRate(dep.rate) + '%) · 세후 +' + fmtWon(net) + (idle > 0 ? ' · 만기 후 ' + idle + '일은 파킹' : ' · 공백 없음');
+        tail = escapeHtml(dep.name) + ' (' + dep.term + '개월 연 ' + formatRate(dep.rate) + '%) · <span class="nw">세후 +' + fmtWon(net) + '</span>' + (idle > 0 ? ' · 만기 후 ' + idle + '일은 파킹' : ' · 공백 없음');
       } else {
         tail = deposits.length === 0 ? "예금 금리 데이터 없음 · 파킹 보관" : "남은 " + left + "개월에 맞는 예금 없음 · 파킹 보관";
       }
@@ -4066,7 +4124,7 @@
       return '<div class="opt-best">' + escapeHtml(k) + ' · 추천 배정 절세 ' + fmtWon(best.saving) + ' (현재 ' + fmtWon(current) + ', 추가 +' + fmtWon(gain) + ')</div>' +
         list.map(function (a, i) {
           var pick = best.chosen.indexOf(i) !== -1;
-          return '<div class="opt-row"><span>' + (pick ? '<span class="badge badge-good">우대</span> ' : '<span class="badge">일반</span> ') + escapeHtml(a.name) + (a.now ? ' · 현재 우대' : '') + '</span><span class="num">' + fmtMan(a.principal) + ' · 잔여 ' + a.left + '개월 · 절세 ' + fmtWon(Math.round(a.saving)) + '</span></div>';
+          return '<div class="opt-row"><span>' + (pick ? '<span class="badge badge-good">우대</span> ' : '<span class="badge">일반</span> ') + escapeHtml(a.name) + (a.now ? ' · 현재 우대' : '') + '</span><span class="num"><span class="nw">' + fmtMan(a.principal) + '</span> · <span class="nw">잔여 ' + a.left + '개월</span> · <span class="nw">절세 ' + fmtWon(Math.round(a.saving)) + '</span></span></div>';
         }).join("") +
         (used > 30000000 ? '<div class="amt-hint">현재 세금우대 원금 ' + fmtMan(used) + '이 한도를 넘습니다.</div>' : '');
     }).join("");
@@ -4828,8 +4886,9 @@
       var bt = goalMonthsText(base.reach.date, today);
       etaEl.textContent = bt.ym + " · " + (bt.left > 0 ? bt.left + "개월 남음" : "이번 달");
     } else etaEl.textContent = etaText(base);
-    document.getElementById("goalScenario").textContent = empty ? "" :
-      "보수 -0.5%p " + etaText(run(ratePct - 0.5)) + " / 기준 " + etaText(base) + " / 공격 +0.5%p " + etaText(run(ratePct + 0.5));
+    document.getElementById("goalScenario").innerHTML = empty ? "" :
+      ["보수 -0.5%p " + etaText(run(ratePct - 0.5)), "기준 " + etaText(base), "공격 +0.5%p " + etaText(run(ratePct + 0.5))]
+        .map(function (t) { return '<span class="seg-t">' + escapeHtml(t) + '</span>'; }).join("");
 
     // 달성 시점의 구성 (40년 내 미달이면 마지막 시점 기준)
     var parts = base.reach || { held: base.held, inflow: base.inflow, interest: base.total - base.held - base.inflow };
@@ -5270,7 +5329,7 @@
         if (Math.abs(b.rankScore - a.rankScore) > 0.0001) return b.rankScore - a.rankScore;
         return b.afterTaxRate - a.afterTaxRate;
       });
-      var visCap = Math.max(20, Number(state.dealsVisibleCount) || 20);
+      var visCap = Math.max(10, Number(state.dealsVisibleCount) || 10);
       var shownLive = liveRows.slice(0, visCap);
       var remainingLive = Math.max(0, liveRows.length - shownLive.length);
       var visibleRows = savedRows.concat(shownLive);
@@ -5291,10 +5350,10 @@
         var restBadge = s.restricted ? '<span class="badge">제한 있음</span>' : '';
         var atTxt = '<span class="deal-aftertax">' + (byMax ? '우대 포함 ' : '') + '연 세후 ' + s.afterTaxRate.toFixed(2) + '%</span>';
         var rateLine = s.isSaved
-          ? (atTxt + " · 연 " + s.baseRate.toFixed(2) + "%")
+          ? (atTxt + '<span class="seg-t">연 ' + s.baseRate.toFixed(2) + "%</span>")
           : (s.hasBase
-            ? (atTxt + " · 기본 " + s.baseRate.toFixed(2) + "% (최고 " + s.maxRate.toFixed(2) + "%)")
-            : (atTxt + (s.raw.sector === "NH농축협" ? " · 최고금리 기준 " : " · 최고 ") + s.maxRate.toFixed(2) + "%"));
+            ? (atTxt + '<span class="seg-t">기본 ' + s.baseRate.toFixed(2) + "% (최고 " + s.maxRate.toFixed(2) + "%)</span>")
+            : (atTxt + '<span class="seg-t">' + (s.raw.sector === "NH농축협" ? "최고금리 기준 " : "최고 ") + s.maxRate.toFixed(2) + "%</span>"));
         var isDeposit = s.raw.product_type === "예금";
         var netBasisShort = fmtMan(s.monthlyBasis).replace(/ 원$/, "");
         var maturityNet = s.monthlyBasis * s.term + s.ev.regularNet;
@@ -5342,7 +5401,7 @@
                 '</div>' +
                 '<div class="deal-right">' +
                   '<div class="deal-rate num">' + rateLine + '</div>' +
-                  '<div class="deal-net num">' + netLabel + '</div>' +
+                  '<div class="deal-net num">' + netLabel.split(" · ").map(function (t) { return '<span class="seg-t">' + t + '</span>'; }).join("") + '</div>' +
                 '</div>' +
               '</button>' +
               delBtn +
@@ -5353,11 +5412,11 @@
       }).join("");
       var moreHtml = "";
       if (remainingLive > 0) {
-        var nextAdd = Math.min(20, remainingLive);
+        var nextAdd = Math.min(10, remainingLive);
         moreHtml += '<button type="button" class="btn deals-more-btn" data-load-more-deals="1">더 보기 (+' + nextAdd + '건 · 남은 ' + remainingLive + '건)</button>';
       }
-      if (shownLive.length > 20) {
-        moreHtml += '<button type="button" class="btn deals-more-btn deals-fold-btn" data-fold-deals="1">접기 (상위 20건)</button>';
+      if (shownLive.length > 10) {
+        moreHtml += '<button type="button" class="btn deals-more-btn deals-fold-btn" data-fold-deals="1">접기 (상위 10건)</button>';
       }
       if (moreHtml) rowsHtml += '<div class="deals-more-row">' + moreHtml + '</div>';
       listEl.innerHTML = rowsHtml;
@@ -6057,7 +6116,7 @@
 
     var pNextBtn = document.getElementById("profitNextBtn");
     if (pNextBtn) pNextBtn.addEventListener("click", function () { switchTab("todo"); });
-    document.getElementById("refreshDealsBtn").addEventListener("click", function () { state.dealsVisibleCount = 20; fetchLiveDeals(true); });
+    document.getElementById("refreshDealsBtn").addEventListener("click", function () { state.dealsVisibleCount = 10; fetchLiveDeals(true); });
     document.getElementById("dealFilterChips").addEventListener("click", function (e) {
       var chip = e.target.closest("[data-dfilter], [data-dsector], [data-dtype], [data-dsort]");
       if (!chip) return;
@@ -6069,7 +6128,7 @@
       if (key === "generalOnly") state.prefs.filterGeneralOnly = !(state.prefs.filterGeneralOnly !== false);
       if (key === "onlineOnly") state.prefs.filterOnlineOnly = !(state.prefs.filterOnlineOnly !== false);
       if (key === "noTricky") state.prefs.filterNoTricky = !(state.prefs.filterNoTricky === true);
-      state.dealsVisibleCount = 20;
+      state.dealsVisibleCount = 10;
       state.expandedDealKey = "";
       saveState();
       renderLiveDeals();
@@ -6077,12 +6136,12 @@
     document.getElementById("liveDealsList").addEventListener("click", function (e) {
       var moreBtn = e.target.closest("[data-load-more-deals]");
       if (moreBtn) {
-        state.dealsVisibleCount = (Number(state.dealsVisibleCount) || 20) + 20;
+        state.dealsVisibleCount = (Number(state.dealsVisibleCount) || 10) + 10;
         renderLiveDeals();
         return;
       }
       if (e.target.closest("[data-fold-deals]")) {
-        state.dealsVisibleCount = 20;
+        state.dealsVisibleCount = 10;
         state.expandedDealKey = "";
         renderLiveDeals();
         document.getElementById("dealFilterChips").scrollIntoView({ block: "start" });
