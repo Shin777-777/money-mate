@@ -16,10 +16,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -38,6 +38,8 @@ jobs:
               echo "No changes in deals.json"
             else
               git commit -m "chore: update daily deals.json"
+              # 실행 중 main에 새 커밋이 올라와도 push가 거절되지 않게 한다
+              git pull --rebase origin "$GITHUB_REF_NAME"
               git push
             fi
           fi
